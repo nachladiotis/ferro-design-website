@@ -31,3 +31,6 @@ _ReSharper*/
 .idea/
 #Nuget packages folder
 packages/
+
+# Local tool settings (Claude Code)
+.claude/
