@@ -39,6 +39,38 @@ public class EmailTests(AppHostFixture fixture)
     }
 
     [Fact]
+    public async Task Missing_password_gives_a_clear_error()
+    {
+        var error = await SendWithLogin(password: null, useStartTls: true);
+
+        Assert.Contains("Email:Password", error.Message);
+    }
+
+    [Fact]
+    public async Task Login_is_never_sent_unencrypted()
+    {
+        var error = await SendWithLogin(password: "secret", useStartTls: false);
+
+        Assert.Contains("Email:UseStartTls", error.Message);
+    }
+
+    // Port 1 has no server, so a sender that tries to connect fails with a different error.
+    private static Task<InvalidOperationException> SendWithLogin(string? password, bool useStartTls)
+    {
+        var sender = new SmtpEmailSender(Options.Create(new EmailOptions
+        {
+            Host = "127.0.0.1",
+            Port = 1,
+            UseStartTls = useStartTls,
+            UserName = "site@ferrodesign.test",
+            Password = password,
+            From = "site@ferrodesign.test",
+        }));
+        return Assert.ThrowsAsync<InvalidOperationException>(() => sender.SendAsync(
+            "shop@ferrodesign.test", "Subject", "Body", cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     [Trait("Category", "Docker")]
     public async Task Email_reaches_mailpit()
     {

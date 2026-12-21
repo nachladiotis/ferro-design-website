@@ -1,3 +1,4 @@
+using System.Net;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
@@ -14,14 +15,21 @@ public sealed class SmtpEmailSender(IOptions<EmailOptions> options) : IEmailSend
         var settings = options.Value;
         var host = Required(settings.Host, nameof(EmailOptions.Host));
         var from = Required(settings.From, nameof(EmailOptions.From));
+        var login = string.IsNullOrWhiteSpace(settings.UserName)
+            ? null
+            : new NetworkCredential(settings.UserName, Required(settings.Password, nameof(EmailOptions.Password)));
+        if (login is not null && !settings.UseStartTls)
+        {
+            throw new InvalidOperationException("Email:UseStartTls must be true when Email:UserName is set, so the password is never sent unencrypted.");
+        }
 
         using var message = BuildMessage(from, to, subject, body, replyTo);
         using var client = new SmtpClient();
         await client.ConnectAsync(host, settings.Port,
             settings.UseStartTls ? SecureSocketOptions.StartTls : SecureSocketOptions.None, cancellationToken);
-        if (!string.IsNullOrEmpty(settings.UserName))
+        if (login is not null)
         {
-            await client.AuthenticateAsync(settings.UserName, settings.Password ?? "", cancellationToken);
+            await client.AuthenticateAsync(login, cancellationToken);
         }
 
         await client.SendAsync(new SendRequest(message), cancellationToken);
