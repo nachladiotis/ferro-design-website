@@ -1,0 +1,15 @@
+@page "/not-found"
+@inject ICatalog Catalog
+@{
+    ViewData["Title"] = L["Page not found"].Value;
+}
+<section class="section">
+    <h1>@L["We can't find that page"]</h1>
+    <p class="muted measure">@L["The link may be old or the piece may no longer be made. Pick a category to keep browsing:"]</p>
+    <ul class="chips">
+        @foreach (var category in Catalog.Categories)
+        {
+            <li><a class="chip" asp-page="/Category" asp-route-slug="@category.Slug">@category.Name</a></li>
+        }
+    </ul>
+</section>

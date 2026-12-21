@@ -1,0 +1,13 @@
+@model string
+@* Model: extra CSS class. Links to the same page in the other language, keeping the query string. *@
+@{
+    var (path, query) = Lang.RequestedAddress(Context);
+    var greekUrl = Lang.GreekPath(path) + query;
+    var englishUrl = Lang.EnglishPath(path) + query;
+    var english = Lang.IsEnglish;
+}
+<nav class="lang-switch @Model" aria-label="@L["Language"]">
+    <a href="@greekUrl" hreflang="el" lang="el" class="@(english ? "" : "is-current")" aria-current="@(english ? null : "true")" title="Ελληνικά">EL</a>
+    <span aria-hidden="true">/</span>
+    <a href="@englishUrl" hreflang="en" lang="en" class="@(english ? "is-current" : "")" aria-current="@(english ? "true" : null)" title="English">EN</a>
+</nav>

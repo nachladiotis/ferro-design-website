@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Greek texts. The key (name) is the English text used in the pages. -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <!-- Layout -->
+  <data name="Handmade metal and wood furniture" xml:space="preserve"><value>Χειροποίητα έπιπλα από μέταλλο και ξύλο</value></data>
+  <data name="Skip to content" xml:space="preserve"><value>Μετάβαση στο περιεχόμενο</value></data>
+  <data name="Menu" xml:space="preserve"><value>Μενού</value></data>
+  <data name="Ferro Design, home" xml:space="preserve"><value>Ferro Design, αρχική</value></data>
+  <data name="Search" xml:space="preserve"><value>Αναζήτηση</value></data>
+  <data name="Cart" xml:space="preserve"><value>Καλάθι</value></data>
+  <data name="Language" xml:space="preserve"><value>Γλώσσα</value></data>
+  <data name="Close" xml:space="preserve"><value>Κλείσιμο</value></data>
+  <data name="Categories" xml:space="preserve"><value>Κατηγορίες</value></data>
+  <data name="{0} pieces" xml:space="preserve"><value>{0} κομμάτια</value></data>
+  <data name="About the workshop" xml:space="preserve"><value>Το εργαστήριο</value></data>
+  <data name="Contact" xml:space="preserve"><value>Επικοινωνία</value></data>
+  <data name="Workshop open Mon–Fri 9:00–18:00, Sat 10:00–14:00" xml:space="preserve"><value>Το εργαστήριο είναι ανοιχτό Δευ–Παρ 9:00–18:00, Σάβ 10:00–14:00</value></data>
+  <data name="Tables, chairs, shelving and bases in steel and solid wood, made by hand in our own workshop." xml:space="preserve"><value>Τραπέζια, καρέκλες, ράφια και βάσεις από ατσάλι και μασίφ ξύλο, φτιαγμένα στο χέρι στο δικό μας εργαστήριο.</value></data>
+  <data name="Visit the workshop" xml:space="preserve"><value>Επισκεφθείτε το εργαστήριο</value></data>
+  <data name="Industrial Zone, Block 4" xml:space="preserve"><value>Βιομηχανική Ζώνη, Ο.Τ. 4</value></data>
+  <data name="Mon–Fri 9:00–18:00" xml:space="preserve"><value>Δευ–Παρ 9:00–18:00</value></data>
+  <data name="Sat 10:00–14:00" xml:space="preserve"><value>Σάβ 10:00–14:00</value></data>
+  <data name="Shop" xml:space="preserve"><value>Κατάστημα</value></data>
+  <data name="Shipping" xml:space="preserve"><value>Αποστολή</value></data>
+  <data name="Returns" xml:space="preserve"><value>Επιστροφές</value></data>
+  <data name="Privacy" xml:space="preserve"><value>Απόρρητο</value></data>
+  <data name="Terms" xml:space="preserve"><value>Όροι</value></data>
+
+  <!-- Home -->
+  <data name="Tables, chairs, shelving and bases in steel and solid wood, welded and finished by hand in our workshop." xml:space="preserve"><value>Τραπέζια, καρέκλες, ράφια και βάσεις από ατσάλι και μασίφ ξύλο, συγκολλημένα και φινιρισμένα στο χέρι στο εργαστήριό μας.</value></data>
+  <data name="Hero photo: the workshop, a black steel dining table under side light" xml:space="preserve"><value>Φωτογραφία: το εργαστήριο, ένα τραπέζι από μαύρο ατσάλι σε πλάγιο φως</value></data>
+  <data name="Tables, chairs, shelving and bases, welded and finished by hand in our workshop." xml:space="preserve"><value>Τραπέζια, καρέκλες, ράφια και βάσεις, συγκολλημένα και φινιρισμένα στο χέρι στο εργαστήριό μας.</value></data>
+  <data name="Explore the collection" xml:space="preserve"><value>Δείτε τη συλλογή</value></data>
+  <data name="Shop by category" xml:space="preserve"><value>Αγορά ανά κατηγορία</value></data>
+  <data name="Workshop: hands oiling an oak table top" xml:space="preserve"><value>Εργαστήριο: χέρια λαδώνουν μια δρύινη επιφάνεια τραπεζιού</value></data>
+  <data name="Made by hand" xml:space="preserve"><value>Φτιαγμένα στο χέρι</value></data>
+  <data name="Every piece starts as raw steel and rough-sawn wood. We cut, weld, sand and oil it ourselves, then deliver and set it up in your home." xml:space="preserve"><value>Κάθε κομμάτι ξεκινά από ακατέργαστο ατσάλι και πριονισμένο ξύλο. Το κόβουμε, το συγκολλάμε, το τρίβουμε και το λαδώνουμε εμείς, και μετά το παραδίδουμε και το στήνουμε στο σπίτι σας.</value></data>
+  <data name="Local" xml:space="preserve"><value>Τοπική παραγωγή</value></data>
+  <data name="Designed and built in our own workshop. You can visit and see your piece being made." xml:space="preserve"><value>Σχεδιάζεται και κατασκευάζεται στο δικό μας εργαστήριο. Μπορείτε να έρθετε και να δείτε το κομμάτι σας να φτιάχνεται.</value></data>
+  <data name="Made to measure" xml:space="preserve"><value>Στα μέτρα σας</value></data>
+  <data name="Any piece can change in length, height, wood or finish." xml:space="preserve"><value>Κάθε κομμάτι μπορεί να αλλάξει σε μήκος, ύψος, ξύλο ή φινίρισμα.</value></data>
+  <data name="Built to last" xml:space="preserve"><value>Φτιαγμένα να κρατούν</value></data>
+  <data name="Solid wood and welded steel. No veneer, no flat-pack fittings." xml:space="preserve"><value>Μασίφ ξύλο και συγκολλημένο ατσάλι. Χωρίς καπλαμά, χωρίς εξαρτήματα επίπλων κιτ.</value></data>
+  <data name="New from the workshop" xml:space="preserve"><value>Νέα από το εργαστήριο</value></data>
+  <data name="See all tables" xml:space="preserve"><value>Όλα τα τραπέζια</value></data>
+  <data name="Made to your measurements" xml:space="preserve"><value>Στις δικές σας διαστάσεις</value></data>
+  <data name="Tell us the size, the wood and the finish. We draw it, weld it and finish it by hand, usually in 4–6 weeks." xml:space="preserve"><value>Πείτε μας το μέγεθος, το ξύλο και το φινίρισμα. Το σχεδιάζουμε, το συγκολλάμε και το φινίρουμε στο χέρι, συνήθως σε 4–6 εβδομάδες.</value></data>
+  <data name="Request a custom piece" xml:space="preserve"><value>Ζητήστε κατασκευή στα μέτρα σας</value></data>
+
+  <!-- Product card -->
+  <data name="{0}, 3/4 view, light background" xml:space="preserve"><value>{0}, όψη 3/4, ανοιχτό φόντο</value></data>
+  <data name="Close-up of joint and finish" xml:space="preserve"><value>Λεπτομέρεια ένωσης και φινιρίσματος</value></data>
+
+  <!-- Category -->
+  <data name="Breadcrumb" xml:space="preserve"><value>Διαδρομή</value></data>
+  <data name="Home" xml:space="preserve"><value>Αρχική</value></data>
+  <data name="Filter by type" xml:space="preserve"><value>Φίλτρο ανά τύπο</value></data>
+  <data name="All" xml:space="preserve"><value>Όλα</value></data>
+  <data name="1 product" xml:space="preserve"><value>1 προϊόν</value></data>
+  <data name="{0} products" xml:space="preserve"><value>{0} προϊόντα</value></data>
+  <data name="Sort" xml:space="preserve"><value>Ταξινόμηση</value></data>
+  <data name="Sort: {0}" xml:space="preserve"><value>Ταξινόμηση: {0}</value></data>
+  <data name="Popular" xml:space="preserve"><value>Δημοφιλή</value></data>
+  <data name="Newest" xml:space="preserve"><value>Νεότερα</value></data>
+  <data name="Price, low to high" xml:space="preserve"><value>Τιμή, από χαμηλή σε υψηλή</value></data>
+  <data name="Price, high to low" xml:space="preserve"><value>Τιμή, από υψηλή σε χαμηλή</value></data>
+  <data name="Apply" xml:space="preserve"><value>Εφαρμογή</value></data>
+  <data name="Columns" xml:space="preserve"><value>Στήλες</value></data>
+  <data name="2 columns" xml:space="preserve"><value>2 στήλες</value></data>
+  <data name="3 columns" xml:space="preserve"><value>3 στήλες</value></data>
+  <data name="Nothing here yet." xml:space="preserve"><value>Δεν υπάρχει τίποτα εδώ ακόμα.</value></data>
+  <data name="Show all {0}" xml:space="preserve"><value>Δείτε όλα: {0}</value></data>
+  <data name="Need a custom size?" xml:space="preserve"><value>Χρειάζεστε άλλο μέγεθος;</value></data>
+  <data name="Every piece in {0} can be made to your measurements, wood and finish." xml:space="preserve"><value>Κάθε κομμάτι στην κατηγορία «{0}» γίνεται στις διαστάσεις, το ξύλο και το φινίρισμα που θέλετε.</value></data>
+  <data name="Ask for a quote" xml:space="preserve"><value>Ζητήστε προσφορά</value></data>
+
+  <!-- Product -->
+  <data name="3/4 view" xml:space="preserve"><value>Όψη 3/4</value></data>
+  <data name="Front" xml:space="preserve"><value>Μπροστά</value></data>
+  <data name="Side" xml:space="preserve"><value>Πλάι</value></data>
+  <data name="Top, wood grain" xml:space="preserve"><value>Πάνω, νερά ξύλου</value></data>
+  <data name="Weld detail" xml:space="preserve"><value>Λεπτομέρεια συγκόλλησης</value></data>
+  <data name="In a room" xml:space="preserve"><value>Σε χώρο</value></data>
+  <data name="{0}, 3/4 view, stone background" xml:space="preserve"><value>{0}, όψη 3/4, φόντο πέτρας</value></data>
+  <data name="Show {0}" xml:space="preserve"><value>Προβολή: {0}</value></data>
+  <data name="Decrease quantity" xml:space="preserve"><value>Μείωση ποσότητας</value></data>
+  <data name="Increase quantity" xml:space="preserve"><value>Αύξηση ποσότητας</value></data>
+  <data name="Quantity" xml:space="preserve"><value>Ποσότητα</value></data>
+  <data name="Add to cart" xml:space="preserve"><value>Προσθήκη στο καλάθι</value></data>
+  <data name="Request custom version" xml:space="preserve"><value>Ζητήστε παραλλαγή στα μέτρα σας</value></data>
+  <data name="Made to order in 4–6 weeks. Delivery and setup quoted at checkout." xml:space="preserve"><value>Κατασκευάζεται κατά παραγγελία σε 4–6 εβδομάδες. Η παράδοση και η τοποθέτηση υπολογίζονται στο ταμείο.</value></data>
+  <data name="Description" xml:space="preserve"><value>Περιγραφή</value></data>
+  <data name="Specifications" xml:space="preserve"><value>Χαρακτηριστικά</value></data>
+  <data name="Care &amp; delivery" xml:space="preserve"><value>Φροντίδα και παράδοση</value></data>
+  <data name="{0}: {1}. Made by hand in our workshop and finished to order." xml:space="preserve"><value>{0}: {1}. Φτιαγμένο στο χέρι στο εργαστήριό μας και φινιρισμένο κατά παραγγελία.</value></data>
+  <data name="Wipe wood with a damp cloth and re-oil once or twice a year. Steel needs only a dry cloth. We deliver and set up every piece ourselves; delivery is quoted by distance at checkout." xml:space="preserve"><value>Σκουπίστε το ξύλο με νωπό πανί και λαδώστε το ξανά μία ή δύο φορές τον χρόνο. Το ατσάλι θέλει μόνο στεγνό πανί. Παραδίδουμε και στήνουμε κάθε κομμάτι εμείς· το κόστος παράδοσης υπολογίζεται στο ταμείο, ανάλογα με την απόσταση.</value></data>
+  <data name="You might also like" xml:space="preserve"><value>Μπορεί επίσης να σας αρέσουν</value></data>
+
+  <!-- About & contact -->
+  <data name="A small workshop for steel and wood. How a custom order works, and how to reach us." xml:space="preserve"><value>Ένα μικρό εργαστήριο για ατσάλι και ξύλο. Πώς γίνεται μια παραγγελία στα μέτρα σας και πώς θα μας βρείτε.</value></data>
+  <data name="A small workshop for steel and wood" xml:space="preserve"><value>Ένα μικρό εργαστήριο για ατσάλι και ξύλο</value></data>
+  <data name="Ferro Design is a team of four makers: two welders, a joiner and a finisher. We started by building tables for friends and now make furniture for homes, cafés and offices." xml:space="preserve"><value>Η Ferro Design είναι μια ομάδα τεσσάρων τεχνιτών: δύο συγκολλητές, ένας ξυλουργός και ένας φινιριστής. Ξεκινήσαμε φτιάχνοντας τραπέζια για φίλους και σήμερα φτιάχνουμε έπιπλα για σπίτια, καφέ και γραφεία.</value></data>
+  <data name="We buy steel and timber locally, keep offcuts for small pieces, and repair what we make." xml:space="preserve"><value>Αγοράζουμε ατσάλι και ξυλεία από την περιοχή, κρατάμε τα ρετάλια για μικρά κομμάτια και επισκευάζουμε ό,τι φτιάχνουμε.</value></data>
+  <data name="The team at the workbench, steel frames in the background" xml:space="preserve"><value>Η ομάδα στον πάγκο, μεταλλικοί σκελετοί στο βάθος</value></data>
+  <data name="How a custom order works" xml:space="preserve"><value>Πώς γίνεται μια παραγγελία στα μέτρα σας</value></data>
+  <data name="Talk and measure" xml:space="preserve"><value>Συζήτηση και μετρήσεις</value></data>
+  <data name="Send us a sketch or visit the workshop. We measure your space if needed." xml:space="preserve"><value>Στείλτε μας ένα σκίτσο ή ελάτε στο εργαστήριο. Αν χρειάζεται, μετράμε τον χώρο σας.</value></data>
+  <data name="Drawing and quote" xml:space="preserve"><value>Σχέδιο και προσφορά</value></data>
+  <data name="We send a drawing with materials and a fixed price within a week." xml:space="preserve"><value>Σας στέλνουμε σχέδιο με τα υλικά και σταθερή τιμή μέσα σε μία εβδομάδα.</value></data>
+  <data name="Build and deliver" xml:space="preserve"><value>Κατασκευή και παράδοση</value></data>
+  <data name="We build it in 4–6 weeks, deliver it and set it up." xml:space="preserve"><value>Το κατασκευάζουμε σε 4–6 εβδομάδες, το παραδίδουμε και το στήνουμε.</value></data>
+  <data name="Contact us" xml:space="preserve"><value>Επικοινωνήστε μαζί μας</value></data>
+  <data name="Workshop" xml:space="preserve"><value>Εργαστήριο</value></data>
+  <data name="Open Mon–Fri 9:00–18:00, Sat 10:00–14:00" xml:space="preserve"><value>Ανοιχτά Δευ–Παρ 9:00–18:00, Σάβ 10:00–14:00</value></data>
+  <data name="Phone" xml:space="preserve"><value>Τηλέφωνο</value></data>
+  <data name="Map: workshop location" xml:space="preserve"><value>Χάρτης: τοποθεσία εργαστηρίου</value></data>
+  <data name="Send a message" xml:space="preserve"><value>Στείλτε μας μήνυμα</value></data>
+  <data name="Message sent. We will reply to {0} within two working days." xml:space="preserve"><value>Το μήνυμα στάλθηκε. Θα απαντήσουμε στο {0} μέσα σε δύο εργάσιμες.</value></data>
+  <data name="Name" xml:space="preserve"><value>Όνομα</value></data>
+  <data name="Your name" xml:space="preserve"><value>Το όνομά σας</value></data>
+  <data name="Message" xml:space="preserve"><value>Μήνυμα</value></data>
+  <data name="What would you like us to make? Add sizes if you have them." xml:space="preserve"><value>Τι θα θέλατε να φτιάξουμε; Προσθέστε διαστάσεις αν τις έχετε.</value></data>
+  <data name="Send message" xml:space="preserve"><value>Αποστολή μηνύματος</value></data>
+
+  <!-- Contact form errors -->
+  <data name="Enter your name." xml:space="preserve"><value>Συμπληρώστε το όνομά σας.</value></data>
+  <data name="Enter your email so we can reply." xml:space="preserve"><value>Συμπληρώστε το email σας για να σας απαντήσουμε.</value></data>
+  <data name="Enter an email address like name@example.com." xml:space="preserve"><value>Γράψτε ένα email όπως name@example.com.</value></data>
+  <data name="Tell us what you would like us to make." xml:space="preserve"><value>Πείτε μας τι θα θέλατε να φτιάξουμε.</value></data>
+  <data name="Use up to {1} characters." xml:space="preserve"><value>Χρησιμοποιήστε έως {1} χαρακτήρες.</value></data>
+
+  <!-- Privacy, errors, 404 -->
+  <data name="Privacy policy" xml:space="preserve"><value>Πολιτική απορρήτου</value></data>
+  <data name="The privacy policy will be published here before the site goes live." xml:space="preserve"><value>Η πολιτική απορρήτου θα δημοσιευτεί εδώ πριν το site βγει online.</value></data>
+  <data name="Something went wrong" xml:space="preserve"><value>Κάτι πήγε στραβά</value></data>
+  <data name="This page could not load" xml:space="preserve"><value>Η σελίδα δεν φόρτωσε</value></data>
+  <data name="Something went wrong on our side. Try again in a minute." xml:space="preserve"><value>Κάτι πήγε στραβά από τη μεριά μας. Δοκιμάστε ξανά σε λίγο.</value></data>
+  <data name="Back to the home page" xml:space="preserve"><value>Επιστροφή στην αρχική</value></data>
+  <data name="Reference" xml:space="preserve"><value>Κωδικός αναφοράς</value></data>
+  <data name="Page not found" xml:space="preserve"><value>Η σελίδα δεν βρέθηκε</value></data>
+  <data name="We can't find that page" xml:space="preserve"><value>Δεν βρίσκουμε αυτή τη σελίδα</value></data>
+  <data name="The link may be old or the piece may no longer be made. Pick a category to keep browsing:" xml:space="preserve"><value>Ο σύνδεσμος μπορεί να είναι παλιός ή το κομμάτι να μην κατασκευάζεται πια. Διαλέξτε μια κατηγορία για να συνεχίσετε:</value></data>
+</root>

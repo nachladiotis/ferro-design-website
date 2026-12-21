@@ -1,8 +1,9 @@
 ﻿@page
 @model PrivacyModel
 @{
-    ViewData["Title"] = "Privacy Policy";
+    ViewData["Title"] = L["Privacy policy"].Value;
 }
-<h1>@ViewData["Title"]</h1>
-
-<p>Use this page to detail your site's privacy policy.</p>
+<section class="section">
+    <h1>@L["Privacy policy"]</h1>
+    <p class="muted measure">@L["The privacy policy will be published here before the site goes live."]</p>
+</section>

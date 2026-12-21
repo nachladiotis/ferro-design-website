@@ -1,0 +1,40 @@
+@model string
+@* 24px line icons, 1.5px stroke, colour follows the text colour. *@
+<svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true" focusable="false">
+    @switch (Model)
+    {
+        case "menu":
+            <path d="M3 8h18M3 16h18" />
+            break;
+        case "search":
+            <circle cx="11" cy="11" r="6" /><path d="M15.5 15.5L20 20" />
+            break;
+        case "cart":
+            <path d="M5 8h14l-1 12H6L5 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" />
+            break;
+        case "close":
+            <path d="M6 6l12 12M18 6L6 18" />
+            break;
+        case "chevron-down":
+            <path d="M6 9l6 6 6-6" />
+            break;
+        case "plus":
+            <path d="M12 5v14M5 12h14" />
+            break;
+        case "minus":
+            <path d="M5 12h14" />
+            break;
+        case "grid-2":
+            <rect x="4" y="4" width="7" height="16" /><rect x="13" y="4" width="7" height="16" />
+            break;
+        case "grid-3":
+            <rect x="3" y="4" width="4.5" height="16" /><rect x="9.75" y="4" width="4.5" height="16" /><rect x="16.5" y="4" width="4.5" height="16" />
+            break;
+        case "instagram":
+            <rect x="4" y="4" width="16" height="16" rx="4" /><circle cx="12" cy="12" r="3.5" />
+            break;
+        case "facebook":
+            <path d="M14 8h2V4h-2a4 4 0 0 0-4 4v2H8v4h2v6h4v-6h2l.5-4H14V8z" />
+            break;
+    }
+</svg>

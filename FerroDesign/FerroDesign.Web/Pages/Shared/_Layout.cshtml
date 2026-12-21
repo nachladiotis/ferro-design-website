@@ -1,52 +1,150 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@inject ICatalog Catalog
+@{
+    var transparentHeader = ViewData["TransparentHeader"] is true;
+    var title = ViewData["Title"] as string;
+    var origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var (path, query) = Lang.RequestedAddress(Context);
+}
+<!DOCTYPE html>
+<html lang="@Lang.Current">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - FerroDesign.Web</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@(string.IsNullOrEmpty(title) ? $"Ferro Design – {L["Handmade metal and wood furniture"]}" : $"{title} – Ferro Design")</title>
+    @if (ViewData["Description"] is string description)
+    {
+        <meta name="description" content="@description" />
+    }
+    <link rel="alternate" hreflang="el" href="@(origin + Lang.GreekPath(path) + query)" />
+    <link rel="alternate" hreflang="en" href="@(origin + Lang.EnglishPath(path) + query)" />
+    <link rel="alternate" hreflang="x-default" href="@(origin + Lang.GreekPath(path) + query)" />
+    <link rel="icon" href="~/favicon.ico" sizes="32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="icon" type="image/png" href="~/images/logo/icon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="~/images/logo/apple-touch-icon.png" />
+    <meta property="og:image" content="@(origin)/images/logo/ferro-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/FerroDesign.Web.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">FerroDesign.Web</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <a class="skip-link" href="#main">@L["Skip to content"]</a>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - FerroDesign.Web - <a asp-area="" asp-page="/Privacy">Privacy</a>
+    <header class="site-header @(transparentHeader ? "site-header--transparent" : "")">
+        <div class="site-header__inner">
+            <div class="site-header__left">
+                <button type="button" class="icon-button" data-menu-open aria-controls="site-menu" aria-expanded="false">
+                    <partial name="_Icon" model="@("menu")" />
+                    <span class="site-header__menu-label">@L["Menu"]</span>
+                </button>
+            </div>
+            <a class="logo" asp-page="/Index" aria-label="@L["Ferro Design, home"]">
+                <span class="logo__mark" aria-hidden="true"></span>
+                <span class="logo__name">Ferro Design</span>
+            </a>
+            <div class="site-header__right">
+                <partial name="_LanguageSwitch" model="@("site-header__lang")" />
+                <a class="icon-button" href="#" aria-label="@L["Search"]"><partial name="_Icon" model="@("search")" /></a>
+                <a class="icon-button" href="#" aria-label="@L["Cart"]"><partial name="_Icon" model="@("cart")" /></a>
+            </div>
+        </div>
+    </header>
+
+    <dialog id="site-menu" class="menu" aria-label="@L["Menu"]">
+        <div class="menu__top">
+            <a class="logo" asp-page="/Index">
+                <span class="logo__mark" aria-hidden="true"></span>
+                <span class="logo__name">Ferro Design</span>
+            </a>
+            <button type="button" class="icon-button" data-menu-close>
+                <span class="menu__close-label">@L["Close"]</span>
+                <partial name="_Icon" model="@("close")" />
+            </button>
+        </div>
+        <div class="menu__body">
+            <nav aria-label="@L["Categories"]">
+                <ol class="menu__list">
+                    @foreach (var (category, index) in Catalog.Categories.Select((c, i) => (c, i + 1)))
+                    {
+                        <li>
+                            <a class="menu__item" asp-page="/Category" asp-route-slug="@category.Slug"
+                               data-photo="@category.PhotoNote" data-caption="@string.Join(", ", category.Subcategories)">
+                                <span class="menu__number">@index.ToString("00")</span>
+                                <span class="menu__name">@category.Name</span>
+                                <span class="menu__count">@L["{0} pieces", Catalog.CountProducts(category.Slug)]</span>
+                            </a>
+                        </li>
+                    }
+                </ol>
+            </nav>
+            <figure class="menu__preview" aria-hidden="true">
+                <div class="placeholder menu__preview-image" data-menu-preview-image>@Catalog.Categories[0].PhotoNote</div>
+                <figcaption data-menu-preview-caption>@string.Join(", ", Catalog.Categories[0].Subcategories)</figcaption>
+            </figure>
+        </div>
+        <div class="menu__secondary">
+            <a asp-page="/About">@L["About the workshop"]</a>
+            <a asp-page="/About" asp-fragment="contact">@L["Contact"]</a>
+            <partial name="_LanguageSwitch" model="@("")" />
+            <span class="menu__hours">@L["Workshop open Mon–Fri 9:00–18:00, Sat 10:00–14:00"]</span>
+        </div>
+    </dialog>
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__columns">
+            <div class="site-footer__brand">
+                <a class="logo logo--inverse" asp-page="/Index">
+                    <span class="logo__mark" aria-hidden="true"></span>
+                    <span class="logo__name">Ferro Design</span>
+                </a>
+                <p>@L["Tables, chairs, shelving and bases in steel and solid wood, made by hand in our own workshop."]</p>
+            </div>
+            <div>
+                <h2>@L["Contact"]</h2>
+                <ul>
+                    <li><a href="tel:+302100000000">+30 210 000 0000</a></li>
+                    <li><a href="mailto:hello@ferrodesign.gr">hello@ferrodesign.gr</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2>@L["Visit the workshop"]</h2>
+                <ul>
+                    <li>@L["Industrial Zone, Block 4"]</li>
+                    <li>@L["Mon–Fri 9:00–18:00"]</li>
+                    <li>@L["Sat 10:00–14:00"]</li>
+                </ul>
+            </div>
+            <div>
+                <h2>@L["Shop"]</h2>
+                <ul>
+                    @foreach (var category in Catalog.Categories.Take(4))
+                    {
+                        <li><a asp-page="/Category" asp-route-slug="@category.Slug">@category.Name</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+        <div class="site-footer__bottom">
+            <div class="site-footer__social">
+                <a href="#" aria-label="Instagram"><partial name="_Icon" model="@("instagram")" /></a>
+                <a href="#" aria-label="Facebook"><partial name="_Icon" model="@("facebook")" /></a>
+            </div>
+            <ul class="site-footer__policies">
+                <li><a href="#">@L["Shipping"]</a></li>
+                <li><a href="#">@L["Returns"]</a></li>
+                <li><a asp-page="/Privacy">@L["Privacy"]</a></li>
+                <li><a href="#">@L["Terms"]</a></li>
+            </ul>
+            <span>© @DateTime.Now.Year Ferro Design</span>
         </div>
     </footer>
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

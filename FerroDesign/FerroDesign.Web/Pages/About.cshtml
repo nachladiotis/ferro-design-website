@@ -1,0 +1,63 @@
+@page "/about"
+@model AboutModel
+@{
+    ViewData["Title"] = L["About the workshop"].Value;
+    ViewData["Description"] = L["A small workshop for steel and wood. How a custom order works, and how to reach us."].Value;
+}
+
+<section class="split">
+    <div class="split__copy">
+        <span class="muted small">@L["About the workshop"]</span>
+        <h1>@L["A small workshop for steel and wood"]</h1>
+        <p class="muted">@L["Ferro Design is a team of four makers: two welders, a joiner and a finisher. We started by building tables for friends and now make furniture for homes, cafés and offices."]</p>
+        <p class="muted">@L["We buy steel and timber locally, keep offcuts for small pieces, and repair what we make."]</p>
+    </div>
+    <div class="placeholder split__image">@L["The team at the workbench, steel frames in the background"]</div>
+</section>
+
+<section class="section section--stone">
+    <h2 class="section__title">@L["How a custom order works"]</h2>
+    <ol class="steps">
+        <li><h3>@L["Talk and measure"]</h3><p class="muted">@L["Send us a sketch or visit the workshop. We measure your space if needed."]</p></li>
+        <li><h3>@L["Drawing and quote"]</h3><p class="muted">@L["We send a drawing with materials and a fixed price within a week."]</p></li>
+        <li><h3>@L["Build and deliver"]</h3><p class="muted">@L["We build it in 4–6 weeks, deliver it and set it up."]</p></li>
+    </ol>
+</section>
+
+<section class="section contact" id="contact">
+    <div class="contact__details">
+        <h2>@L["Contact us"]</h2>
+        <dl>
+            <div><dt>@L["Workshop"]</dt><dd>@L["Industrial Zone, Block 4"]<br />@L["Open Mon–Fri 9:00–18:00, Sat 10:00–14:00"]</dd></div>
+            <div><dt>@L["Phone"]</dt><dd><a href="tel:+302100000000">+30 210 000 0000</a></dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:hello@ferrodesign.gr">hello@ferrodesign.gr</a></dd></div>
+        </dl>
+        <div class="placeholder contact__map">@L["Map: workshop location"]</div>
+    </div>
+
+    <div class="contact__form">
+        <h3>@L["Send a message"]</h3>
+        @if (Model.SentTo is not null)
+        {
+            <p class="notice" role="status">@L["Message sent. We will reply to {0} within two working days.", Model.SentTo]</p>
+        }
+        <form method="post" novalidate>
+            <div class="field">
+                <label asp-for="Form.Name">@L["Name"]</label>
+                <input asp-for="Form.Name" autocomplete="name" placeholder="@L["Your name"]" />
+                <span asp-validation-for="Form.Name" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.Email">Email</label>
+                <input asp-for="Form.Email" autocomplete="email" placeholder="name@example.com" />
+                <span asp-validation-for="Form.Email" class="field__error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Form.Message">@L["Message"]</label>
+                <textarea asp-for="Form.Message" rows="6" placeholder="@L["What would you like us to make? Add sizes if you have them."]"></textarea>
+                <span asp-validation-for="Form.Message" class="field__error"></span>
+            </div>
+            <button type="submit" class="button button--primary">@L["Send message"]</button>
+        </form>
+    </div>
+</section>

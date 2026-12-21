@@ -1,0 +1,80 @@
+using System.Globalization;
+using FerroDesign.Web.Localization;
+
+namespace FerroDesign.Web.Catalog;
+
+/// <summary>Catalog text in both languages. Renders in the language of the current request.</summary>
+public sealed record Text(string El, string En)
+{
+    public string Value => Lang.IsEnglish ? En : El;
+
+    /// <summary>Stable key for URLs and form values, taken from the English text.</summary>
+    public string Key => InMemoryCatalog.Slugify(En);
+
+    public override string ToString() => Value;
+}
+
+public sealed record Category(
+    string Slug,
+    Text Name,
+    Text Intro,
+    Text PhotoNote,
+    IReadOnlyList<Text> Subcategories);
+
+/// <param name="Selected">Key of the choice selected by default.</param>
+public sealed record OptionGroup(Text Name, IReadOnlyList<OptionChoice> Choices, string Selected)
+{
+    public OptionChoice SelectedChoice => Choices.FirstOrDefault(c => c.Name.Key == Selected) ?? Choices[0];
+}
+
+/// <param name="Swatch">CSS colour for material swatches; null for text options such as sizes.</param>
+public sealed record OptionChoice(Text Name, string? Swatch = null);
+
+public sealed record Specification(Text Label, Text Value);
+
+public sealed record Product
+{
+    public required string Slug { get; init; }
+    public required string Code { get; init; }
+    public required Text Name { get; init; }
+    public required string CategorySlug { get; init; }
+
+    /// <summary>Key of the subcategory, see <see cref="Text.Key"/>.</summary>
+    public required string Subcategory { get; init; }
+
+    /// <summary>Short size and finish line shown on product cards.</summary>
+    public required Text Summary { get; init; }
+
+    public required decimal Price { get; init; }
+
+    /// <summary>Highest price for configurable products; shown as a range on the product page.</summary>
+    public decimal? PriceMax { get; init; }
+
+    /// <summary>Configurable products show "from €x" on cards.</summary>
+    public bool IsConfigurable => PriceMax is not null;
+
+    public Text? Description { get; init; }
+    public IReadOnlyList<Specification> Specifications { get; init; } = [];
+    public IReadOnlyList<OptionGroup> Options { get; init; } = [];
+
+    /// <summary>Position in the default ("Popular") order.</summary>
+    public int Popularity { get; init; }
+
+    public DateOnly AddedOn { get; init; }
+
+    public string CardPrice => IsConfigurable
+        ? (Lang.IsEnglish ? "from " : "από ") + Money.Format(Price)
+        : Money.Format(Price);
+
+    public string PagePrice => PriceMax is { } max ? $"{Money.Format(Price)} – {Money.Format(max)}" : Money.Format(Price);
+}
+
+public static class Money
+{
+    /// <summary>"€1,290" in English, "1.290 €" in Greek.</summary>
+    public static string Format(decimal amount)
+    {
+        var number = amount.ToString("N0", CultureInfo.CurrentCulture);
+        return Lang.IsEnglish ? "€" + number : number + "\u00A0€";
+    }
+}

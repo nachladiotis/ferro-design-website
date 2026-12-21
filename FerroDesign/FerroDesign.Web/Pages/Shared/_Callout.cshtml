@@ -1,0 +1,8 @@
+@model (string Title, string Body, string Button, bool Inverse)
+<section class="callout @(Model.Inverse ? "callout--inverse" : "")">
+    <div class="callout__copy">
+        <h2>@Model.Title</h2>
+        <p>@Model.Body</p>
+    </div>
+    <a class="button @(Model.Inverse ? "button--light" : "button--primary")" asp-page="/About" asp-fragment="contact">@Model.Button</a>
+</section>

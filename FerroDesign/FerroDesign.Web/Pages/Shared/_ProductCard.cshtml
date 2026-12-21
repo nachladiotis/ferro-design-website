@@ -1,0 +1,13 @@
+@model Product
+<a class="product-card" asp-page="/Product" asp-route-slug="@Model.Slug">
+    <div class="product-card__media">
+        <div class="placeholder">@L["{0}, 3/4 view, light background", Model.Name]</div>
+        <div class="placeholder placeholder--alt product-card__second">@L["Close-up of joint and finish"]</div>
+    </div>
+    <div class="product-card__text">
+        <span class="product-card__code">@Model.Code</span>
+        <span class="product-card__title">@Model.Name</span>
+        <span class="product-card__summary">@Model.Summary</span>
+        <span class="product-card__price">@Model.CardPrice</span>
+    </div>
+</a>

@@ -1,10 +1,68 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["TransparentHeader"] = true;
+    ViewData["Description"] = L["Tables, chairs, shelving and bases in steel and solid wood, welded and finished by hand in our workshop."].Value;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="hero">
+    <div class="placeholder placeholder--dark hero__image">@L["Hero photo: the workshop, a black steel dining table under side light"]</div>
+    <div class="hero__content">
+        <h1 class="hero__title">@L["Handmade metal and wood furniture"]</h1>
+        <p class="hero__lead">@L["Tables, chairs, shelving and bases, welded and finished by hand in our workshop."]</p>
+        <a class="button button--light" href="#categories">@L["Explore the collection"]</a>
+    </div>
+</section>
+
+<section class="section" id="categories">
+    <h2 class="section__title">@L["Shop by category"]</h2>
+    <div class="category-grid">
+        @foreach (var category in Model.Categories)
+        {
+            <a class="category-card" asp-page="/Category" asp-route-slug="@category.Slug">
+                <div class="placeholder">@category.PhotoNote</div>
+                <span class="category-card__name">@category.Name</span>
+                <span class="category-card__count">@L["{0} pieces", Model.CountProducts(category.Slug)]</span>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="story">
+    <div class="placeholder story__image">@L["Workshop: hands oiling an oak table top"]</div>
+    <div class="story__copy">
+        <h2>@L["Made by hand"]</h2>
+        <p class="muted">@L["Every piece starts as raw steel and rough-sawn wood. We cut, weld, sand and oil it ourselves, then deliver and set it up in your home."]</p>
+        <dl class="story__points">
+            <div>
+                <dt>@L["Local"]</dt>
+                <dd>@L["Designed and built in our own workshop. You can visit and see your piece being made."]</dd>
+            </div>
+            <div>
+                <dt>@L["Made to measure"]</dt>
+                <dd>@L["Any piece can change in length, height, wood or finish."]</dd>
+            </div>
+            <div>
+                <dt>@L["Built to last"]</dt>
+                <dd>@L["Solid wood and welded steel. No veneer, no flat-pack fittings."]</dd>
+            </div>
+        </dl>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section__heading">
+        <h2 class="section__title">@L["New from the workshop"]</h2>
+        <a class="text-link" asp-page="/Category" asp-route-slug="tables">@L["See all tables"]</a>
+    </div>
+    <div class="product-grid product-grid--4">
+        @foreach (var product in Model.Featured)
+        {
+            <partial name="_ProductCard" model="product" />
+        }
+    </div>
+</section>
+
+<div class="section section--flush-top">
+    <partial name="_Callout" model="@((L["Made to your measurements"].Value, L["Tell us the size, the wood and the finish. We draw it, weld it and finish it by hand, usually in 4–6 weeks."].Value, L["Request a custom piece"].Value, true))" />
 </div>

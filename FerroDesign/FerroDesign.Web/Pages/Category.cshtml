@@ -1,0 +1,68 @@
+@page "/category/{slug}"
+@model CategoryModel
+@{
+    ViewData["Title"] = Model.Category.Name.Value;
+    ViewData["Description"] = Model.Category.Intro.Value;
+    var count = Model.Products.Count;
+    var nameLower = Model.Category.Name.Value.ToLower(System.Globalization.CultureInfo.CurrentCulture);
+}
+
+<div class="page-intro">
+    <nav class="breadcrumb" aria-label="@L["Breadcrumb"]">
+        <a asp-page="/Index">@L["Home"]</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">@Model.Category.Name</span>
+    </nav>
+    <h1>@Model.Category.Name</h1>
+    <p class="muted page-intro__lead">@Model.Category.Intro</p>
+    <ul class="chips" aria-label="@L["Filter by type"]">
+        <li><a class="chip @(Model.Type is null ? "is-selected" : "")" asp-page="/Category" asp-all-route-data="Model.With(clearType: true)">@L["All"]</a></li>
+        @foreach (var sub in Model.Category.Subcategories)
+        {
+            var selected = sub.Key == Model.Type;
+            <li><a class="chip @(selected ? "is-selected" : "")" asp-page="/Category" asp-all-route-data="Model.With(type: sub.Key)" aria-current="@(selected ? "true" : null)">@sub</a></li>
+        }
+    </ul>
+</div>
+
+<div class="toolbar">
+    <span class="muted small">@(count == 1 ? L["1 product"] : L["{0} products", count])</span>
+    <div class="toolbar__tools">
+        <form method="get" class="sort">
+            @if (Model.Type is not null) { <input type="hidden" name="type" value="@Model.Type" /> }
+            @if (Model.Cols == 2) { <input type="hidden" name="cols" value="2" /> }
+            <label for="sort" class="visually-hidden">@L["Sort"]</label>
+            <select id="sort" name="sort" data-autosubmit>
+                @foreach (var option in CategoryModel.SortOptions)
+                {
+                    <option value="@option.Value" selected="@(option.Value == Model.Sort)">@L["Sort: {0}", L[option.Label]]</option>
+                }
+            </select>
+            <noscript><button type="submit" class="button button--secondary button--small">@L["Apply"]</button></noscript>
+        </form>
+        <div class="column-toggle" role="group" aria-label="@L["Columns"]">
+            <a asp-page="/Category" asp-all-route-data="Model.With(cols: 2)" class="@(Model.Cols == 2 ? "is-selected" : "")" aria-label="@L["2 columns"]"><partial name="_Icon" model="@("grid-2")" /></a>
+            <a asp-page="/Category" asp-all-route-data="Model.With(cols: 3)" class="@(Model.Cols == 3 ? "is-selected" : "")" aria-label="@L["3 columns"]"><partial name="_Icon" model="@("grid-3")" /></a>
+        </div>
+    </div>
+</div>
+
+<section class="section section--tight">
+    @if (count == 0)
+    {
+        <p class="muted">@L["Nothing here yet."] <a class="text-link" asp-page="/Category" asp-all-route-data="Model.With(clearType: true)">@L["Show all {0}", nameLower]</a>.</p>
+    }
+    else
+    {
+        <div class="product-grid product-grid--@Model.Cols">
+            @foreach (var product in Model.Products)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    }
+</section>
+
+<div class="section section--flush-top">
+    <partial name="_Callout" model="@((L["Need a custom size?"].Value, L["Every piece in {0} can be made to your measurements, wood and finish.", nameLower].Value, L["Ask for a quote"].Value, false))" />
+</div>

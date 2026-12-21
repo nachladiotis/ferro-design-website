@@ -1,0 +1,112 @@
+@page "/product/{slug}"
+@model ProductModel
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.Name.Value;
+    ViewData["Description"] = $"{p.Name}: {p.Summary}. {p.CardPrice}.";
+}
+
+<nav class="breadcrumb breadcrumb--page" aria-label="@L["Breadcrumb"]">
+    <a asp-page="/Index">@L["Home"]</a>
+    <span aria-hidden="true">/</span>
+    <a asp-page="/Category" asp-route-slug="@Model.Category.Slug">@Model.Category.Name</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">@p.Name</span>
+</nav>
+
+<div class="product">
+    <div class="gallery">
+        <div class="placeholder gallery__main">@L["{0}, 3/4 view, stone background", p.Name]</div>
+        <ul class="gallery__thumbs">
+            @foreach (var (angle, i) in ProductModel.Angles.Select((a, i) => (L[a], i)))
+            {
+                <li><button type="button" class="placeholder gallery__thumb @(i == 0 ? "is-selected" : "")" aria-label="@L["Show {0}", angle]">@angle</button></li>
+            }
+        </ul>
+    </div>
+
+    <div class="product__info">
+        <div class="product__title-block">
+            <span class="muted small">@p.Code</span>
+            <h1>@p.Name</h1>
+            <p class="muted">@p.Summary</p>
+            <p class="product__price">@p.PagePrice</p>
+        </div>
+
+        <form class="product__form" method="get" onsubmit="return false">
+            @foreach (var group in p.Options)
+            {
+                <fieldset class="option-group">
+                    <legend><strong>@group.Name</strong> <span class="muted small">@group.SelectedChoice.Name</span></legend>
+                    <div class="option-group__choices">
+                        @foreach (var choice in group.Choices)
+                        {
+                            var id = $"{group.Name.Key}-{choice.Name.Key}";
+                            <input type="radio" id="@id" name="@group.Name.Key" value="@choice.Name.Key" checked="@(choice.Name.Key == group.Selected)" class="visually-hidden" />
+                            @if (choice.Swatch is { } colour)
+                            {
+                                <label for="@id" class="swatch">
+                                    <span class="swatch__ring"><span class="swatch__fill" style="background:@colour"></span></span>
+                                    <span class="swatch__name">@choice.Name</span>
+                                </label>
+                            }
+                            else
+                            {
+                                <label for="@id" class="chip">@choice.Name</label>
+                            }
+                        }
+                    </div>
+                </fieldset>
+            }
+
+            <div class="product__actions">
+                <div class="product__buy">
+                    <div class="stepper" data-stepper>
+                        <button type="button" data-step="-1" aria-label="@L["Decrease quantity"]"><partial name="_Icon" model="@("minus")" /></button>
+                        <label for="quantity" class="visually-hidden">@L["Quantity"]</label>
+                        <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="20" value="1" />
+                        <button type="button" data-step="1" aria-label="@L["Increase quantity"]"><partial name="_Icon" model="@("plus")" /></button>
+                    </div>
+                    <button type="submit" class="button button--primary button--grow">@L["Add to cart"]</button>
+                </div>
+                <a class="button button--secondary" asp-page="/About" asp-fragment="contact">@L["Request custom version"]</a>
+                <p class="muted small">@L["Made to order in 4–6 weeks. Delivery and setup quoted at checkout."]</p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<section class="section section--tight" data-tabs>
+    <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="tab-description" aria-controls="panel-description" aria-selected="true">@L["Description"]</button>
+        <button type="button" role="tab" id="tab-specs" aria-controls="panel-specs" aria-selected="false">@L["Specifications"]</button>
+        <button type="button" role="tab" id="tab-care" aria-controls="panel-care" aria-selected="false">@L["Care & delivery"]</button>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-description" aria-labelledby="tab-description">
+        <p class="measure">@(p.Description?.Value ?? L["{0}: {1}. Made by hand in our workshop and finished to order.", p.Name, p.Summary].Value)</p>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-specs" aria-labelledby="tab-specs" hidden>
+        <dl class="spec-table">
+            @foreach (var spec in p.Specifications)
+            {
+                <div><dt>@spec.Label</dt><dd>@spec.Value</dd></div>
+            }
+        </dl>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-care" aria-labelledby="tab-care" hidden>
+        <p class="measure">@L["Wipe wood with a damp cloth and re-oil once or twice a year. Steel needs only a dry cloth. We deliver and set up every piece ourselves; delivery is quoted by distance at checkout."]</p>
+    </div>
+</section>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="section section--ruled">
+        <h2 class="section__title">@L["You might also like"]</h2>
+        <div class="product-grid product-grid--4">
+            @foreach (var product in Model.Related)
+            {
+                <partial name="_ProductCard" model="product" />
+            }
+        </div>
+    </section>
+}
