@@ -31,7 +31,27 @@ There is no lint configuration.
 
 ## Email
 
-`IEmailSender` (`Email/`) sends through MailKit using the `Email` settings. Locally that is Mailpit. In production the server's environment provides `Email__Host=smtp.gmail.com`, `Email__UserName`, `Email__Password` (a Google app password) and `Email__From`; never commit these.
+`IEmailSender` (`Email/`) sends through MailKit using the `Email` settings. Locally that is Mailpit. It refuses to log in without STARTTLS.
+
+## Production settings
+
+The site will run in a Linux container, so **every setting must work as an environment variable**; don't add settings that need a file edit. Never commit real values. `__` separates nested keys:
+
+| Variable | Value |
+|---|---|
+| `ConnectionStrings__ferrodb` | `Host=...;Username=...;Password=...;Database=ferrodb` |
+| `Email__Host` | `smtp.gmail.com` (`Email__Port` and `Email__UseStartTls` already default to 587 and true) |
+| `Email__UserName`, `Email__Password` | Gmail account and its Google app password |
+| `Email__From` | sender address |
+| `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` behind an HTTPS reverse proxy, otherwise language links come out as `http://` |
+
+- The container listens on port 8080. Checked with the `aspnet:11.0` image; images without ICU (Alpine, chiseled) need checking first, as Greek formatting depends on it.
+- Form protection keys are stored in `~/.aspnet/DataProtection-Keys`. Mount a volume there, or forms open during an update fail when submitted.
+- There is no Dockerfile yet, and `/health` is off in production.
+
+## Knowledge graph
+
+`graphify-out/` holds a graph of this repository (`graph.html`, `graph.json`, `GRAPH_REPORT.md`) and is committed. Its cache and path files are machine-specific and ignored.
 
 ## Bilingual routing
 
