@@ -1,5 +1,6 @@
 using FerroDesign.Web;
 using FerroDesign.Web.Catalog;
+using FerroDesign.Web.Email;
 using FerroDesign.Web.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,9 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
 // Sample data for now; the catalog does not use the PostgreSQL connection yet.
 builder.Services.AddSingleton<ICatalog, InMemoryCatalog>();
+
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
+builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 
 var app = builder.Build();
 

@@ -1,6 +1,7 @@
 using System.Net;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace FerroDesign.Tests;
 
@@ -19,6 +20,21 @@ public class AppHostTests(AppHostFixture fixture)
 
         Assert.Equal(HttpStatusCode.OK, health.StatusCode);
         Assert.Equal(HttpStatusCode.OK, home.StatusCode);
+    }
+
+    [Fact]
+    public async Task Site_sends_email_to_mailpit()
+    {
+        var app = await fixture.App;
+        var web = app.Services.GetRequiredService<DistributedApplicationModel>().Resources
+            .OfType<IResourceWithEnvironment>().Single(r => r.Name == "web");
+        var smtp = app.GetEndpoint("mailpit", "smtp");
+
+        var settings = await web.GetEnvironmentVariableValuesAsync();
+
+        Assert.Equal(smtp.Host, settings["Email__Host"]);
+        Assert.Equal(smtp.Port.ToString(), settings["Email__Port"]);
+        Assert.Equal("false", settings["Email__UseStartTls"]);
     }
 
     [Theory]
