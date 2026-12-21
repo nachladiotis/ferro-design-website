@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="FerroDesign.AppHost/FerroDesign.AppHost.csproj" />
+  <Project Path="FerroDesign.ServiceDefaults/FerroDesign.ServiceDefaults.csproj" />
   <Project Path="FerroDesign.Tests/FerroDesign.Tests.csproj" />
   <Project Path="FerroDesign.Web/FerroDesign.Web.csproj" />
 </Solution>

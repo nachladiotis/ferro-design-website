@@ -4,6 +4,10 @@ using FerroDesign.Web.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Health checks, logs and tracing; the connection string comes from the AppHost or the server's settings.
+builder.AddServiceDefaults();
+builder.AddNpgsqlDataSource("ferrodb");
+
 // Add services to the container.
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddRazorPages(options => options.Conventions.Add(new CultureRouteConvention()))
@@ -11,7 +15,7 @@ builder.Services.AddRazorPages(options => options.Conventions.Add(new CultureRou
         options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
-// Sample data for now; swap for a PostgreSQL-backed ICatalog later.
+// Sample data for now; the catalog does not use the PostgreSQL connection yet.
 builder.Services.AddSingleton<ICatalog, InMemoryCatalog>();
 
 var app = builder.Build();
@@ -37,5 +41,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+
+app.MapDefaultEndpoints();
 
 app.Run();
