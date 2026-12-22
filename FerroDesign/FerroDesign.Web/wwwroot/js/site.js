@@ -66,15 +66,18 @@ document.querySelectorAll("[data-gallery]").forEach((gallery) => {
     );
 });
 
-// Quantity stepper.
-document.querySelectorAll("[data-stepper]").forEach((stepper) => {
-    const input = stepper.querySelector("input");
-    stepper.querySelectorAll("[data-step]").forEach((button) =>
-        button.addEventListener("click", () => {
-            const next = Number(input.value || 1) + Number(button.dataset.step);
-            input.value = Math.min(Math.max(next, Number(input.min) || 1), Number(input.max) || 99);
-        })
-    );
+// "Order by email" keeps the chosen options in the email it opens.
+document.querySelectorAll("[data-order-email]").forEach((link) => {
+    const form = link.closest("form");
+    form.addEventListener("change", () => {
+        const options = [...form.querySelectorAll("fieldset")].map((group) => {
+            const checked = group.querySelector("input:checked");
+            const label = checked ? form.querySelector(`label[for="${checked.id}"]`) : null;
+            return `${group.querySelector("legend strong").textContent}: ${label ? label.textContent.trim() : ""}`;
+        });
+        const body = [link.dataset.intro, ...options, "", link.dataset.fields].join("\n");
+        link.href = `mailto:${link.dataset.to}?subject=${encodeURIComponent(link.dataset.subject)}&body=${encodeURIComponent(body)}`;
+    });
 });
 
 // Sort dropdown submits its form straight away.

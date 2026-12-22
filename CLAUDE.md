@@ -78,12 +78,13 @@ A product with `PriceMax` set is "configurable" and shows "from €x" on cards a
 ## Front end
 
 - `wwwroot/css/site.css` is one hand-written, mobile-first stylesheet. Its custom properties are tokens from the Figma design system ("Ferro Design – Website"); use them rather than raw values. Bootstrap was removed on purpose.
-- `wwwroot/js/site.js` is plain JavaScript that attaches to `data-*` attributes in the views (`data-menu-open`, `data-tabs`, `data-stepper`, `data-autosubmit`).
-- Icons are inline SVGs in `Pages/Shared/_Icon.cshtml`, chosen by name: `<partial name="_Icon" model="@("cart")" />`.
+- `wwwroot/js/site.js` is plain JavaScript that attaches to `data-*` attributes in the views (`data-menu-open`, `data-tabs`, `data-gallery`, `data-order-email`, `data-autosubmit`).
+- Icons are inline SVGs in `Pages/Shared/_Icon.cshtml`, chosen by name: `<partial name="_Icon" model="@("search")" />`.
 
 ## Not wired up yet
 
 - The PostgreSQL connection is registered, but nothing uses it except the health check.
 - The contact form validates and redirects but does not call `IEmailSender`.
-- Search, cart and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; the home hero is a stock photo from Unsplash (credited in `Index.cshtml`); every other product, category and page photo is a text placeholder.
+- There is no cart: orders are taken by phone or email. The product page has a call button and an "Order by email" link that fills in the product and chosen options. Phone and email live in `Contact.cs` (placeholders).
+- Search and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; the home hero is a stock photo from Unsplash (credited in `Index.cshtml`); every other product, category and page photo is a text placeholder.
 - jQuery validation files exist, but no page includes `_ValidationScriptsPartial`, so validation is server-side only.

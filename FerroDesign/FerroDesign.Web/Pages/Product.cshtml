@@ -84,18 +84,30 @@
                 </fieldset>
             }
 
+            @{
+                // The email opens with the product and the chosen options filled in; site.js keeps the
+                // options line up to date when the visitor changes a choice.
+                var mailSubject = L["Order: {0} ({1})", p.Name, p.Code].Value;
+                var mailIntro = L["Hello, I would like to order {0} ({1}).", p.Name, p.Code].Value;
+                var mailFields = string.Join("\n", L["Name:"].Value, L["Phone:"].Value, L["Delivery area:"].Value);
+                var mailBody = string.Join("\n", [mailIntro, .. p.Options.Select(g => $"{g.Name}: {g.SelectedChoice.Name}"), "", mailFields]);
+                var mailHref = $"mailto:{Contact.Email}?subject={Uri.EscapeDataString(mailSubject)}&body={Uri.EscapeDataString(mailBody)}";
+            }
             <div class="product__actions">
-                <div class="product__buy">
-                    <div class="stepper" data-stepper>
-                        <button type="button" data-step="-1" aria-label="@L["Decrease quantity"]"><partial name="_Icon" model="@("minus")" /></button>
-                        <label for="quantity" class="visually-hidden">@L["Quantity"]</label>
-                        <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="20" value="1" />
-                        <button type="button" data-step="1" aria-label="@L["Increase quantity"]"><partial name="_Icon" model="@("plus")" /></button>
-                    </div>
-                    <button type="submit" class="button button--primary button--grow">@L["Add to cart"]</button>
+                <p>@L["We take orders by phone or email. Tell us the piece and the options you chose, and we confirm the price, delivery and timing."]</p>
+                <div class="product__order">
+                    <a class="button button--primary button--grow" href="tel:@Contact.Phone">
+                        <partial name="_Icon" model="@("phone")" />@Contact.PhoneDisplay
+                    </a>
+                    <a class="button button--secondary button--grow" href="@mailHref" data-order-email
+                       data-to="@Contact.Email" data-subject="@mailSubject" data-intro="@mailIntro" data-fields="@mailFields">
+                        <partial name="_Icon" model="@("mail")" />@L["Order by email"]
+                    </a>
                 </div>
-                <a class="button button--secondary" asp-page="/About" asp-fragment="contact">@L["Request custom version"]</a>
-                <p class="muted small">@L["Made to order in 4–6 weeks. Delivery and setup quoted at checkout."]</p>
+                <p class="muted small">
+                    @L["Made to order in 4–6 weeks."]
+                    <a class="text-link" asp-page="/About" asp-fragment="contact">@L["Request custom version"]</a>
+                </p>
             </div>
         </form>
     </div>
@@ -119,7 +131,7 @@
         </dl>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-care" aria-labelledby="tab-care" hidden>
-        <p class="measure">@L["Wipe wood with a damp cloth and re-oil once or twice a year. Steel needs only a dry cloth. We deliver and set up every piece ourselves; delivery is quoted by distance at checkout."]</p>
+        <p class="measure">@L["Wipe wood with a damp cloth and re-oil once or twice a year. Steel needs only a dry cloth. We deliver and set up every piece ourselves; delivery is quoted by distance when you order."]</p>
     </div>
 </section>
 

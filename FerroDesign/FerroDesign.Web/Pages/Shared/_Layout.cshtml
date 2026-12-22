@@ -46,7 +46,6 @@
             <div class="site-header__right">
                 <partial name="_LanguageSwitch" model="@("site-header__lang")" />
                 <a class="icon-button" href="#" aria-label="@L["Search"]"><partial name="_Icon" model="@("search")" /></a>
-                <a class="icon-button" href="#" aria-label="@L["Cart"]"><partial name="_Icon" model="@("cart")" /></a>
             </div>
         </div>
     </header>
@@ -107,8 +106,8 @@
             <div>
                 <h2>@L["Contact"]</h2>
                 <ul>
-                    <li><a href="tel:+302100000000">+30 210 000 0000</a></li>
-                    <li><a href="mailto:hello@ferrodesign.gr">hello@ferrodesign.gr</a></li>
+                    <li><a href="tel:@Contact.Phone">@Contact.PhoneDisplay</a></li>
+                    <li><a href="mailto:@Contact.Email">@Contact.Email</a></li>
                 </ul>
             </div>
             <div>

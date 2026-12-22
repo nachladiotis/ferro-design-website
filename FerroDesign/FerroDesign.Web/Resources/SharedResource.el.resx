@@ -12,7 +12,6 @@
   <data name="Menu" xml:space="preserve"><value>Μενού</value></data>
   <data name="Ferro Design, home" xml:space="preserve"><value>Ferro Design, αρχική</value></data>
   <data name="Search" xml:space="preserve"><value>Αναζήτηση</value></data>
-  <data name="Cart" xml:space="preserve"><value>Καλάθι</value></data>
   <data name="Language" xml:space="preserve"><value>Γλώσσα</value></data>
   <data name="Close" xml:space="preserve"><value>Κλείσιμο</value></data>
   <data name="Categories" xml:space="preserve"><value>Κατηγορίες</value></data>
@@ -90,17 +89,20 @@
   <data name="Show {0}" xml:space="preserve"><value>Προβολή: {0}</value></data>
   <data name="Show photo {0}" xml:space="preserve"><value>Προβολή φωτογραφίας {0}</value></data>
   <data name="{0}, photo {1} of {2}" xml:space="preserve"><value>{0}, φωτογραφία {1} από {2}</value></data>
-  <data name="Decrease quantity" xml:space="preserve"><value>Μείωση ποσότητας</value></data>
-  <data name="Increase quantity" xml:space="preserve"><value>Αύξηση ποσότητας</value></data>
-  <data name="Quantity" xml:space="preserve"><value>Ποσότητα</value></data>
-  <data name="Add to cart" xml:space="preserve"><value>Προσθήκη στο καλάθι</value></data>
+  <data name="We take orders by phone or email. Tell us the piece and the options you chose, and we confirm the price, delivery and timing." xml:space="preserve"><value>Οι παραγγελίες γίνονται τηλεφωνικά ή με email. Πείτε μας το κομμάτι και τις επιλογές σας και σας επιβεβαιώνουμε τιμή, παράδοση και χρόνο κατασκευής.</value></data>
+  <data name="Order by email" xml:space="preserve"><value>Παραγγελία με email</value></data>
+  <data name="Order: {0} ({1})" xml:space="preserve"><value>Παραγγελία: {0} ({1})</value></data>
+  <data name="Hello, I would like to order {0} ({1})." xml:space="preserve"><value>Καλησπέρα σας, θα ήθελα να παραγγείλω: {0} ({1}).</value></data>
+  <data name="Name:" xml:space="preserve"><value>Ονοματεπώνυμο:</value></data>
+  <data name="Phone:" xml:space="preserve"><value>Τηλέφωνο:</value></data>
+  <data name="Delivery area:" xml:space="preserve"><value>Περιοχή παράδοσης:</value></data>
+  <data name="Made to order in 4–6 weeks." xml:space="preserve"><value>Κατασκευάζεται κατά παραγγελία σε 4–6 εβδομάδες.</value></data>
   <data name="Request custom version" xml:space="preserve"><value>Ζητήστε παραλλαγή στα μέτρα σας</value></data>
-  <data name="Made to order in 4–6 weeks. Delivery and setup quoted at checkout." xml:space="preserve"><value>Κατασκευάζεται κατά παραγγελία σε 4–6 εβδομάδες. Η παράδοση και η τοποθέτηση υπολογίζονται στο ταμείο.</value></data>
   <data name="Description" xml:space="preserve"><value>Περιγραφή</value></data>
   <data name="Specifications" xml:space="preserve"><value>Χαρακτηριστικά</value></data>
   <data name="Care &amp; delivery" xml:space="preserve"><value>Φροντίδα και παράδοση</value></data>
   <data name="{0}: {1}. Made by hand in our workshop and finished to order." xml:space="preserve"><value>{0}: {1}. Φτιαγμένο στο χέρι στο εργαστήριό μας και φινιρισμένο κατά παραγγελία.</value></data>
-  <data name="Wipe wood with a damp cloth and re-oil once or twice a year. Steel needs only a dry cloth. We deliver and set up every piece ourselves; delivery is quoted by distance at checkout." xml:space="preserve"><value>Σκουπίστε το ξύλο με νωπό πανί και λαδώστε το ξανά μία ή δύο φορές τον χρόνο. Το ατσάλι θέλει μόνο στεγνό πανί. Παραδίδουμε και στήνουμε κάθε κομμάτι εμείς· το κόστος παράδοσης υπολογίζεται στο ταμείο, ανάλογα με την απόσταση.</value></data>
+  <data name="Wipe wood with a damp cloth and re-oil once or twice a year. Steel needs only a dry cloth. We deliver and set up every piece ourselves; delivery is quoted by distance when you order." xml:space="preserve"><value>Σκουπίστε το ξύλο με νωπό πανί και λαδώστε το ξανά μία ή δύο φορές τον χρόνο. Το ατσάλι θέλει μόνο στεγνό πανί. Παραδίδουμε και στήνουμε κάθε κομμάτι εμείς· το κόστος παράδοσης σας το λέμε με την παραγγελία, ανάλογα με την απόσταση.</value></data>
   <data name="You might also like" xml:space="preserve"><value>Μπορεί επίσης να σας αρέσουν</value></data>
 
   <!-- About & contact -->

@@ -433,11 +433,8 @@ input:focus-visible + .chip, input:focus-visible + .swatch .swatch__ring { outli
 input:checked + .swatch { color: var(--color-text-primary); }
 input:checked + .swatch .swatch__ring { border: 2px solid var(--color-accent-wood); }
 .product__actions { display: flex; flex-direction: column; gap: var(--space-16); }
-.product__buy { display: flex; gap: var(--space-16); }
-.stepper { display: flex; border: 1px solid var(--color-border); }
-.stepper button { display: flex; align-items: center; justify-content: center; width: 48px; height: 46px; background: none; border: 0; cursor: pointer; }
-.stepper input { width: 48px; border: 0; text-align: center; font-weight: 600; -moz-appearance: textfield; }
-.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.product__order { display: flex; flex-wrap: wrap; gap: var(--space-16); }
+.product__order .button { flex: 1 1 auto; padding: 0 var(--space-24); white-space: nowrap; }
 @media (min-width: 1024px) {
     .product { grid-template-columns: minmax(0, 760px) minmax(0, 1fr); gap: var(--space-64); padding: 0 var(--layout-margin) var(--space-96); }
     .gallery__main { aspect-ratio: 760 / 620; }
