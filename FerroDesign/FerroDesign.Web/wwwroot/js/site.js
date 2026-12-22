@@ -50,6 +50,22 @@ document.querySelectorAll("[data-tabs]").forEach((tabs) => {
     );
 });
 
+// Product photo gallery: a thumbnail shows its photo in the main image.
+document.querySelectorAll("[data-gallery]").forEach((gallery) => {
+    const main = gallery.querySelector("[data-gallery-main]");
+    const thumbs = gallery.querySelectorAll(".gallery__thumb[data-src]");
+    thumbs.forEach((thumb) =>
+        thumb.addEventListener("click", () => {
+            main.src = thumb.dataset.src;
+            main.alt = thumb.dataset.alt;
+            thumbs.forEach((t) => {
+                t.classList.toggle("is-selected", t === thumb);
+                t.setAttribute("aria-pressed", String(t === thumb));
+            });
+        })
+    );
+});
+
 // Quantity stepper.
 document.querySelectorAll("[data-stepper]").forEach((stepper) => {
     const input = stepper.querySelector("input");

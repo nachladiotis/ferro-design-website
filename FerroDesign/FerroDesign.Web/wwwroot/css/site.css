@@ -107,6 +107,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .placeholder--alt { background: #d6d2ca; }
 .placeholder--dark { background: var(--color-text-secondary); color: rgb(255 255 255 / 0.6); }
+/* Real photos fill their box and keep the placeholder tone while loading. */
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--color-bg-placeholder); }
 
 /* Buttons and links */
 .button {
@@ -318,7 +320,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .product-card { display: flex; flex-direction: column; gap: var(--space-16); text-decoration: none; }
 .product-card__media { position: relative; aspect-ratio: 400 / 440; }
-.product-card__media .placeholder { position: absolute; inset: 0; }
+.product-card__media .placeholder, .product-card__media .photo { position: absolute; inset: 0; }
 .product-card__second { opacity: 0; transition: opacity 0.2s; }
 .product-card:hover .product-card__second, .product-card:focus-visible .product-card__second { opacity: 1; }
 .product-card__text { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -398,6 +400,10 @@ input:focus-visible + .chip, input:focus-visible + .swatch .swatch__ring { outli
 .gallery__thumbs { display: flex; gap: var(--space-8); padding: var(--space-8) var(--layout-margin) 0; overflow-x: auto; }
 .gallery__thumb { flex: none; width: 64px; height: 64px; padding: var(--space-4); border: 0; font-size: 11px; line-height: 14px; cursor: pointer; }
 .gallery__thumb.is-selected { box-shadow: inset 0 0 0 2px var(--color-border-strong); }
+/* Real photos are 3:4 portrait; thumbnails show them cropped, with the selection ring on top. */
+.gallery--photos .gallery__main { aspect-ratio: 3 / 4; height: auto; }
+.gallery--photos .gallery__thumb { position: relative; padding: 0; background: var(--color-bg-placeholder); }
+.gallery--photos .gallery__thumb.is-selected::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px var(--color-border-strong); }
 .product__info { display: flex; flex-direction: column; gap: var(--space-24); padding: 0 var(--layout-margin) var(--space-32); }
 .product__title-block { display: flex; flex-direction: column; gap: var(--space-8); }
 .product__price { font-size: 22px; line-height: 30px; font-weight: 500; }
@@ -423,6 +429,8 @@ input:checked + .swatch .swatch__ring { border: 2px solid var(--color-accent-woo
     .gallery__thumbs { padding: var(--space-8) 0 0; }
     .gallery__thumbs li { flex: 1; }
     .gallery__thumb { width: 100%; height: 96px; padding: var(--space-8); }
+    .gallery--photos .gallery__main { aspect-ratio: 4 / 5; }
+    .gallery--photos .gallery__thumb { height: 120px; padding: 0; }
     .product__info { gap: var(--space-32); padding: 0; }
     .product__price { font-size: 22px; }
 }

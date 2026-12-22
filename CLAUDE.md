@@ -71,6 +71,8 @@ Greek is the default at `/`; English lives under `/en`. **Only the URL decides t
 
 Pages, the layout menu and the 404 page read data only through `ICatalog`. `InMemoryCatalog` is sample data, registered as a singleton, to be replaced by a PostgreSQL implementation. The interface is synchronous, so moving to async database calls will need small page changes. `Featured()` picks products by hardcoded codes.
 
+Product photos live in `wwwroot/images/products/<code>/<n>-600.jpg` and `-1200.jpg` (3:4 portrait, 450 and 900 px wide, metadata stripped); `Add(..., photos: n)` in the seed sets how many. Products without photos fall back to text placeholders.
+
 A product with `PriceMax` set is "configurable" and shows "from €x" on cards and a price range on its page. Format prices with `Money.Format`, which handles both languages.
 
 ## Front end
@@ -83,5 +85,5 @@ A product with `PriceMax` set is "configurable" and shows "from €x" on cards a
 
 - The PostgreSQL connection is registered, but nothing uses it except the health check.
 - The contact form validates and redirects but does not call `IEmailSender`.
-- Search, cart and social links are `#` placeholders, and photos are text placeholders.
+- Search, cart and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; every other product, category and page photo is a text placeholder.
 - jQuery validation files exist, but no page includes `_ValidationScriptsPartial`, so validation is server-side only.

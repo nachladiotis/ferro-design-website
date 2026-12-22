@@ -88,6 +88,8 @@
   <data name="In a room" xml:space="preserve"><value>Σε χώρο</value></data>
   <data name="{0}, 3/4 view, stone background" xml:space="preserve"><value>{0}, όψη 3/4, φόντο πέτρας</value></data>
   <data name="Show {0}" xml:space="preserve"><value>Προβολή: {0}</value></data>
+  <data name="Show photo {0}" xml:space="preserve"><value>Προβολή φωτογραφίας {0}</value></data>
+  <data name="{0}, photo {1} of {2}" xml:space="preserve"><value>{0}, φωτογραφία {1} από {2}</value></data>
   <data name="Decrease quantity" xml:space="preserve"><value>Μείωση ποσότητας</value></data>
   <data name="Increase quantity" xml:space="preserve"><value>Αύξηση ποσότητας</value></data>
   <data name="Quantity" xml:space="preserve"><value>Ποσότητα</value></data>

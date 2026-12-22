@@ -15,15 +15,40 @@
 </nav>
 
 <div class="product">
-    <div class="gallery">
-        <div class="placeholder gallery__main">@L["{0}, 3/4 view, stone background", p.Name]</div>
-        <ul class="gallery__thumbs">
-            @foreach (var (angle, i) in ProductModel.Angles.Select((a, i) => (L[a], i)))
+    @if (p.Photos.Count > 0)
+    {
+        <div class="gallery gallery--photos" data-gallery>
+            <img class="photo gallery__main" src="@Url.Content(p.Photos[0].Large)" width="900" height="1200"
+                 alt="@L["{0}, photo {1} of {2}", p.Name, 1, p.Photos.Count]" data-gallery-main />
+            @if (p.Photos.Count > 1)
             {
-                <li><button type="button" class="placeholder gallery__thumb @(i == 0 ? "is-selected" : "")" aria-label="@L["Show {0}", angle]">@angle</button></li>
+                <ul class="gallery__thumbs">
+                    @for (var i = 0; i < p.Photos.Count; i++)
+                    {
+                        var photo = p.Photos[i];
+                        <li>
+                            <button type="button" class="gallery__thumb @(i == 0 ? "is-selected" : "")" aria-pressed="@(i == 0 ? "true" : "false")"
+                                    data-src="@Url.Content(photo.Large)" data-alt="@L["{0}, photo {1} of {2}", p.Name, i + 1, p.Photos.Count]">
+                                <img class="photo" src="@Url.Content(photo.Small)" width="450" height="600" loading="lazy" alt="@L["Show photo {0}", i + 1]" />
+                            </button>
+                        </li>
+                    }
+                </ul>
             }
-        </ul>
-    </div>
+        </div>
+    }
+    else
+    {
+        <div class="gallery">
+            <div class="placeholder gallery__main">@L["{0}, 3/4 view, stone background", p.Name]</div>
+            <ul class="gallery__thumbs">
+                @foreach (var (angle, i) in ProductModel.Angles.Select((a, i) => (L[a], i)))
+                {
+                    <li><button type="button" class="placeholder gallery__thumb @(i == 0 ? "is-selected" : "")" aria-label="@L["Show {0}", angle]">@angle</button></li>
+                }
+            </ul>
+        </div>
+    }
 
     <div class="product__info">
         <div class="product__title-block">

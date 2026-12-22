@@ -1,8 +1,21 @@
 @model Product
 <a class="product-card" asp-page="/Product" asp-route-slug="@Model.Slug">
     <div class="product-card__media">
-        <div class="placeholder">@L["{0}, 3/4 view, light background", Model.Name]</div>
-        <div class="placeholder placeholder--alt product-card__second">@L["Close-up of joint and finish"]</div>
+        @if (Model.Photos.Count > 0)
+        {
+            var first = Model.Photos[0];
+            <img class="photo" src="@Url.Content(first.Small)" srcset="@Url.Content(first.Small) 450w, @Url.Content(first.Large) 900w"
+                 sizes="(min-width: 768px) 33vw, 50vw" width="450" height="600" loading="lazy" alt="@Model.Name" />
+            @if (Model.Photos.Count > 1)
+            {
+                <img class="photo product-card__second" src="@Url.Content(Model.Photos[1].Small)" width="450" height="600" loading="lazy" alt="" />
+            }
+        }
+        else
+        {
+            <div class="placeholder">@L["{0}, 3/4 view, light background", Model.Name]</div>
+            <div class="placeholder placeholder--alt product-card__second">@L["Close-up of joint and finish"]</div>
+        }
     </div>
     <div class="product-card__text">
         <span class="product-card__code">@Model.Code</span>

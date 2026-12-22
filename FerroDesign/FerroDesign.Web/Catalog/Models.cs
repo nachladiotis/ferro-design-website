@@ -57,6 +57,9 @@ public sealed record Product
     public IReadOnlyList<Specification> Specifications { get; init; } = [];
     public IReadOnlyList<OptionGroup> Options { get; init; } = [];
 
+    /// <summary>Photos in display order; empty shows text placeholders.</summary>
+    public IReadOnlyList<Photo> Photos { get; init; } = [];
+
     /// <summary>Position in the default ("Popular") order.</summary>
     public int Popularity { get; init; }
 
@@ -67,6 +70,14 @@ public sealed record Product
         : Money.Format(Price);
 
     public string PagePrice => PriceMax is { } max ? $"{Money.Format(Price)} – {Money.Format(max)}" : Money.Format(Price);
+}
+
+/// <summary>A product photo stored as 3:4 portrait JPEG in two sizes, named by the long side: <c>{Path}-600.jpg</c> (450 × 600) and <c>{Path}-1200.jpg</c> (900 × 1200).</summary>
+/// <param name="Path">App-relative path without the size suffix, e.g. <c>~/images/products/fd-s051/1</c>.</param>
+public sealed record Photo(string Path)
+{
+    public string Small => Path + "-600.jpg";
+    public string Large => Path + "-1200.jpg";
 }
 
 public static class Money

@@ -81,7 +81,7 @@ public sealed partial class InMemoryCatalog : ICatalog
     }
 
     public IReadOnlyList<Product> Featured() =>
-        new[] { "FD-T180", "FD-B140", "FD-ST75", "FD-C090" }
+        new[] { "FD-S051", "FD-C110", "FD-C100", "FD-S050" }
             .Select(code => _products.First(p => p.Code == code))
             .ToList();
 
@@ -100,7 +100,7 @@ public sealed partial class InMemoryCatalog : ICatalog
 
         void Add(string category, string sub, string code, Text name, Text summary, decimal price,
             decimal? priceMax = null, Text? description = null, IReadOnlyList<OptionGroup>? options = null,
-            IReadOnlyList<Specification>? specs = null)
+            IReadOnlyList<Specification>? specs = null, int photos = 0)
         {
             list.Add(new Product
             {
@@ -115,6 +115,9 @@ public sealed partial class InMemoryCatalog : ICatalog
                 Description = description,
                 Options = options ?? [],
                 Specifications = specs ?? [new(T("Υλικά", "Materials"), summary)],
+                Photos = Enumerable.Range(1, photos)
+                    .Select(n => new Photo($"~/images/products/{code.ToLowerInvariant()}/{n}"))
+                    .ToList(),
                 Popularity = list.Count,
                 AddedOn = day.AddDays(list.Count * 9 % 97),
             });
@@ -133,7 +136,16 @@ public sealed partial class InMemoryCatalog : ICatalog
         OptionGroup Sizes(string selected, params string[] sizes) =>
             new(T("Μέγεθος", "Size"), sizes.Select(s => new OptionChoice(T(s, s))).ToList(), Slugify(selected));
 
+        // Workshop pieces with real photos. Prices are placeholders until the workshop sets them.
         const string tables = "tables";
+        Add(tables, "Side", "FD-S051", T("Βοηθητικό τραπέζι Z", "Z Side Table"),
+            T("Επιφάνεια σε απόχρωση δρυός, ματ μαύρο ατσάλι", "Oak-look top, matte black steel"), 210, photos: 3);
+        Add(tables, "Coffee", "FD-C110", T("Τραπέζι σαλονιού Wrap", "Wrap Coffee Table"),
+            T("Επιφάνεια σε απόχρωση δρυός, ατσάλινα πλαίσια που αγκαλιάζουν τις άκρες", "Oak-look top, steel frames wrapping the ends"), 390, photos: 2);
+        Add(tables, "Coffee", "FD-C100", T("Μεταλλικό τραπέζι σαλονιού με καμπύλο ράφι", "Steel Coffee Table with Curved Shelf"),
+            T("Όλο από ματ μαύρο ατσάλι, καμπύλο ράφι από κάτω", "All matte black steel, curved shelf below"), 450, photos: 3);
+        Add(tables, "Side", "FD-S050", T("Βοηθητικό τραπέζι με πόδια Π", "U-Leg Side Table"),
+            T("Επιφάνεια σε απόχρωση καρυδιάς, ματ μαύρο ατσάλι", "Walnut-look top, matte black steel"), 190, photos: 2);
         Add(tables, "Dining", "FD-T180", T("Τραπέζι φαγητού Ferro 180", "Ferro Dining Table 180"),
             T("180 × 90 cm, επιφάνεια δρυς, ματ μαύρο ατσάλι", "180 × 90 cm, oak top, matte black steel"), 1290, 1890,
             T("Το Ferro είναι το καθημερινό μας τραπέζι φαγητού: μασίφ επιφάνεια πάνω σε σκελετό που συγκολλάμε από ατσάλινο κοιλοδοκό 60 mm. "
@@ -215,6 +227,12 @@ public sealed partial class InMemoryCatalog : ICatalog
             T("60 × 60 × 180 cm", "60 × 60 × 180 cm"), 450);
 
         const string bases = "furniture-bases-and-legs";
+        Add(bases, "Table bases", "FD-LZ", T("Βάση Z για βοηθητικό τραπέζι", "Z Side Table Base"),
+            T("Ματ μαύρο ατσάλι, χωρίς επιφάνεια", "Matte black steel, top not included"), 120, photos: 2);
+        Add(bases, "Table bases", "FD-LCB", T("Βάση C για βοηθητικό τραπέζι", "C Side Table Base"),
+            T("Ματ μαύρο ατσάλι, γλιστράει κάτω από τον καναπέ", "Matte black steel, slides under the sofa"), 130, photos: 1);
+        Add(bases, "Table bases", "FD-LS", T("Βάση με κάθετες λάμες", "Slatted Cube Base"),
+            T("Ματ μαύρο ατσάλι, κάθετες λάμες στη μία πλευρά", "Matte black steel, vertical slats on one side"), 160, photos: 3);
         Add(bases, "Legs", "FD-L71", T("Πόδια Hairpin 71, σετ 4", "Hairpin Legs 71, set of 4"),
             T("71 cm, ακατέργαστο ατσάλι", "71 cm, raw steel"), 90);
         Add(bases, "Table bases", "FD-LU", T("Πόδια τραπεζιού σε σχήμα Π, ζεύγος", "U-Frame Table Legs, pair"),
