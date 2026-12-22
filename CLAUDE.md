@@ -85,5 +85,5 @@ A product with `PriceMax` set is "configurable" and shows "from €x" on cards a
 
 - The PostgreSQL connection is registered, but nothing uses it except the health check.
 - The contact form validates and redirects but does not call `IEmailSender`.
-- Search, cart and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; every other product, category and page photo is a text placeholder.
+- Search, cart and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; the home hero is a stock photo from Unsplash (credited in `Index.cshtml`); every other product, category and page photo is a text placeholder.
 - jQuery validation files exist, but no page includes `_ValidationScriptsPartial`, so validation is server-side only.

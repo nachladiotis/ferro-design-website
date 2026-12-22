@@ -6,7 +6,12 @@
 }
 
 <section class="hero">
-    <div class="placeholder placeholder--dark hero__image">@L["Hero photo: the workshop, a black steel dining table under side light"]</div>
+    <div class="hero__image">
+        @* Photo: Ulises Ramirez on Unsplash (Unsplash License), https://unsplash.com/photos/tqCfLSHgaIo *@
+        <img class="photo" src="~/images/home/hero-1200.jpg" srcset="@Url.Content("~/images/home/hero-1200.jpg") 1200w, @Url.Content("~/images/home/hero-2400.jpg") 2400w"
+             sizes="100vw" width="2400" height="1350" fetchpriority="high"
+             alt="@L["A loft with a long wooden dining table under a black steel mezzanine and staircase"]" />
+    </div>
     <div class="hero__content">
         <h1 class="hero__title">@L["Handmade metal and wood furniture"]</h1>
         <p class="hero__lead">@L["Tables, chairs, shelving and bases, welded and finished by hand in our workshop."]</p>

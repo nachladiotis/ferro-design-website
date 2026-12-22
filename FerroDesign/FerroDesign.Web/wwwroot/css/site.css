@@ -261,8 +261,17 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 /* Home: hero */
-.hero { position: relative; display: flex; align-items: flex-end; min-height: 640px; color: var(--color-text-inverse); overflow: hidden; }
-.hero__image { position: absolute; inset: 0; align-items: flex-start; padding-top: var(--space-96); }
+.hero { position: relative; display: flex; align-items: flex-end; min-height: 640px; background: var(--color-bg-inverse); color: var(--color-text-inverse); overflow: hidden; }
+.hero__image { position: absolute; inset: 0; }
+/* Keeps the dining table in view when narrow screens crop the sides. */
+.hero__image .photo { object-position: 58% 50%; }
+/* Darkens the top for the transparent header and the bottom left for the text. */
+.hero__image::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+        linear-gradient(to bottom, rgb(17 17 17 / 0.55), transparent 160px),
+        linear-gradient(to top, rgb(17 17 17 / 0.85), rgb(17 17 17 / 0.35) 55%, transparent 80%);
+}
 .hero__content {
     position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24);
     width: 100%; max-width: calc(var(--layout-max) + 2 * var(--layout-margin)); margin: 0 auto;
@@ -274,6 +283,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (min-width: 1024px) {
     .hero { min-height: 800px; }
     .hero__content { padding-bottom: var(--space-96); gap: var(--space-32); }
+    .hero__image::after {
+        background:
+            linear-gradient(to bottom, rgb(17 17 17 / 0.55), transparent 160px),
+            linear-gradient(to top, rgb(17 17 17 / 0.5), transparent 50%),
+            linear-gradient(to right, rgb(17 17 17 / 0.85), rgb(17 17 17 / 0.55) 45%, transparent 80%);
+    }
     .hero__title { font-size: 64px; line-height: 72px; }
 }
 
