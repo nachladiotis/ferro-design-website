@@ -1,0 +1,12 @@
+@model (string Index, ProductInput.SpecificationInput Input)
+@{
+    var name = $"Specifications[{Model.Index}]";
+}
+<div class="bo-row" data-row>
+    <input type="hidden" name="Specifications.Index" value="@Model.Index" />
+    <div class="bo-row__fields">
+        <partial name="_TextPair" model="@(new TextPair(name + ".Label", "Χαρακτηριστικό", Model.Input.Label, FormRules.SpecificationLength, Hint: "όπως «Διαστάσεις»"))" />
+        <partial name="_TextPair" model="@(new TextPair(name + ".Value", "Τιμή", Model.Input.Value, FormRules.SpecificationLength))" />
+    </div>
+    <partial name="_RowControls" />
+</div>

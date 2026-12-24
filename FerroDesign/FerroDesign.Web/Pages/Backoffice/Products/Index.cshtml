@@ -3,4 +3,75 @@
 @{
     ViewData["Title"] = "Προϊόντα";
 }
-<h1>Προϊόντα</h1>
+<div class="bo-title">
+    <h1>Προϊόντα</h1>
+    <a class="button button--primary" asp-page="Edit" asp-route-category="@Model.CategoryId">Νέο προϊόν</a>
+</div>
+<form method="get" class="bo-filters">
+    <div class="field">
+        <label for="category">Κατηγορία</label>
+        <select id="category" name="category" data-autosubmit>
+            <option value="">Όλες</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" selected="@(category.Id == Model.CategoryId)">@category.Name@(category.IsVisible ? "" : " (κρυφή)")</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label for="status">Κατάσταση</label>
+        <select id="status" name="status" data-autosubmit>
+            <option value="">Όλες</option>
+            @foreach (var (status, name, _) in StatusText.All)
+            {
+                <option value="@status" selected="@(status == Model.Status)">@name</option>
+            }
+        </select>
+    </div>
+    <noscript><button type="submit" class="button button--secondary button--small">Εμφάνιση</button></noscript>
+</form>
+@if (Model.Products.Count == 0)
+{
+    <p class="bo-empty">@(Model.IsFiltered ? "Κανένα προϊόν με αυτά τα φίλτρα." : "Δεν υπάρχουν προϊόντα ακόμη.")</p>
+}
+else
+{
+    <p class="bo-intro">
+        @GreekText.Products(Model.Products.Count).
+        @(Model.CanReorder
+            ? "Με αυτή τη σειρά φαίνονται στη σελίδα της κατηγορίας."
+            : "Για να αλλάξετε σειρά, διαλέξτε μία κατηγορία και όλες τις καταστάσεις.")
+    </p>
+    @* Written this way because Razor keeps data attributes even when their value is null. *@
+    <ul class="bo-list" @(Model.CanReorder ? "data-reorder" : "")>
+        @foreach (var product in Model.Products)
+        {
+            <li class="bo-item" data-id="@product.Id">
+                @if (Model.CanReorder)
+                {
+                    <partial name="_OrderControls" model="@product.Name" />
+                }
+                @if (product.Cover is { } cover)
+                {
+                    <img class="bo-thumb" src="@Url.Content(cover.Small)" width="450" height="600" loading="lazy" alt="" draggable="false" />
+                }
+                else
+                {
+                    <span class="bo-thumb bo-thumb--empty">–</span>
+                }
+                <div class="bo-item__text">
+                    <a class="bo-item__name" asp-page="Edit" asp-route-id="@product.Id" draggable="false">@product.Name</a>
+                    <span class="bo-hint">
+                        @product.Code@(product.Price is { } price ? $" · {Money.Format(price)}" : "")@(Model.CategoryId is null ? $" · {product.Category}" : "")@(product.InHiddenCategory && product.Status != ProductStatus.Hidden ? " · δεν φαίνεται: κρυφή κατηγορία" : product.InHiddenCategory ? " · κρυφή κατηγορία" : "")
+                    </span>
+                </div>
+                <span class="bo-status @(product.Status == ProductStatus.Hidden ? "bo-status--hidden" : "")">@StatusText.Of(product.Status)</span>
+            </li>
+        }
+    </ul>
+    @if (Model.CanReorder)
+    {
+        <form method="post" asp-page-handler="Reorder" data-reorder-form hidden><input type="hidden" name="category" value="@Model.CategoryId" /></form>
+        <p class="bo-hint" role="status" data-reorder-status></p>
+    }
+}

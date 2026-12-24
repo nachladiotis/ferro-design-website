@@ -48,6 +48,13 @@ document.querySelectorAll("form[data-unsaved]").forEach((form) => {
     const mark = () => { unsaved = true; };
     form.addEventListener("input", mark);
     form.addEventListener("change", mark);
+    // Pressing Save twice sends the form once. Coming back to the page with the browser's button allows it again.
+    let sent = false;
+    form.addEventListener("submit", (event) => {
+        if (sent) event.preventDefault();
+        sent = true;
+    });
+    window.addEventListener("pageshow", () => { sent = false; });
     // Any form that is really sent, including the delete button's, leaves on purpose.
     document.addEventListener("submit", (event) => {
         if (!event.defaultPrevented) unsaved = false;
@@ -126,3 +133,26 @@ document.querySelectorAll("input[type=file][data-max-bytes]").forEach((input) =>
         input.reportValidity();
     })
 );
+
+// Filters apply as soon as they are chosen.
+document.querySelectorAll("select[data-autosubmit]").forEach((select) =>
+    select.addEventListener("change", () => select.form.requestSubmit())
+);
+
+// The type list only offers the types of the chosen category.
+document.querySelectorAll("select[data-type-list]").forEach((category) => {
+    const types = document.getElementById(category.dataset.typeList);
+    const groups = [...types.querySelectorAll("optgroup")];
+    const show = () => {
+        // Removed rather than hidden: Safari shows hidden options anyway.
+        groups.forEach((group) => {
+            if (group.dataset.category === category.value) types.append(group);
+            else group.remove();
+        });
+    };
+    category.addEventListener("change", () => {
+        show();
+        types.value = "";
+    });
+    show();
+});

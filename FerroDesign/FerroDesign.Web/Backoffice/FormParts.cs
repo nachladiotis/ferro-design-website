@@ -5,6 +5,9 @@ namespace FerroDesign.Web.Backoffice;
 /// <param name="Rows">More than one gives a multi-line box.</param>
 public sealed record TextPair(string Name, string Label, TextInput Value, int MaxLength, int Rows = 1, string? Hint = null);
 
+/// <summary>Model of _TextField: one single-line field that is the same in both languages.</summary>
+public sealed record TextField(string Name, string Label, string? Value, int MaxLength, string? Hint = null, bool IsNumber = false);
+
 /// <summary>Model of _FieldError: the message next to one field.</summary>
 public sealed record FieldError(string Name);
 

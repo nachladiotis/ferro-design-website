@@ -1,0 +1,13 @@
+@model (string Index, ProductInput.SizeInput Input, bool IsSelected)
+@{
+    var name = $"Sizes[{Model.Index}]";
+}
+<div class="bo-row" data-row>
+    <input type="hidden" name="Sizes.Index" value="@Model.Index" />
+    <input type="hidden" name="@(name).Key" value="@Model.Index" />
+    <div class="bo-row__fields">
+        <partial name="_TextField" model="@(new TextField(name + ".Label", "Μέγεθος", Model.Input.Label, FormRules.NameLength))" />
+        <label class="bo-check"><input type="radio" name="SelectedSize" value="@Model.Index" checked="@Model.IsSelected" /> Προεπιλεγμένο</label>
+    </div>
+    <partial name="_RowControls" />
+</div>

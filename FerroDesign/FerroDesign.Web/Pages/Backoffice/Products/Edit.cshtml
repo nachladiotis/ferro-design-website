@@ -1,0 +1,154 @@
+@page "{id:int?}"
+@model FerroDesign.Web.Pages.Backoffice.Products.EditModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Νέο προϊόν" : "Προϊόν";
+    var input = Model.Input;
+}
+<p><a class="bo-back" asp-page="Index" asp-route-category="@(Model.Saved?.CategoryId ?? input.CategoryId)">Προϊόντα</a></p>
+<h1>@(Model.Saved?.Name.El ?? ViewData["Title"])</h1>
+@if (Model.Categories.Count == 0)
+{
+    <p class="bo-empty">Κάθε προϊόν ανήκει σε μια κατηγορία. <a asp-page="/Backoffice/Categories/Edit">Φτιάξτε πρώτα μια κατηγορία</a>.</p>
+    return;
+}
+@* The address is written out so that saving after a refused delete does not delete. *@
+<form method="post" asp-page="/Backoffice/Products/Edit" asp-route-id="@Model.Id" class="bo-form"
+      data-unsaved="@(ViewData.ModelState.IsValid ? "" : "changed")">
+    <partial name="_FormErrors" />
+    @if (Model.Saved is { } saved)
+    {
+        <section class="bo-panel">
+            <fieldset class="bo-choices">
+                <legend>Κατάσταση</legend>
+                @foreach (var (status, name, meaning) in StatusText.All)
+                {
+                    <label class="bo-check">
+                        <input type="radio" name="Status" value="@status" checked="@(status == input.Status)" />
+                        <span><strong>@name</strong> <span class="bo-hint">@meaning</span></span>
+                    </label>
+                }
+            </fieldset>
+            @if (saved.Slug is not null)
+            {
+                <p class="bo-hint">Διεύθυνση: /product/@saved.Slug (δεν αλλάζει, για να μη χαλάνε οι σύνδεσμοι)</p>
+            }
+        </section>
+        <section class="bo-panel">
+            <h2>Φωτογραφίες</h2>
+            <partial name="_FieldError" model="@(new FieldError("Photos"))" />
+            <ul class="bo-photos">
+                @foreach (var photo in saved.Photos)
+                {
+                    <li><img src="@Url.Content(new Photo(photo.Path).Small)" width="450" height="600" alt="" /></li>
+                }
+            </ul>
+        </section>
+    }
+    else
+    {
+        <p class="bo-hint">Το προϊόν αποθηκεύεται πρώτα κρυφό. Χρειάζεται μόνο κωδικό και ελληνικό όνομα· μετά προσθέτετε φωτογραφίες και το εμφανίζετε.</p>
+    }
+    <section class="bo-panel">
+        <h2>Βασικά</h2>
+        <div class="bo-columns">
+            <partial name="_TextField" model="@(new TextField("Code", "Κωδικός", input.Code, FormRules.CodeLength))" />
+            <div class="field">
+                <label for="CategoryId">Κατηγορία</label>
+                <select id="CategoryId" name="CategoryId" data-type-list="CategoryTypeId">
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(category.Id == input.CategoryId)">@category.Name.El@(category.IsVisible ? "" : " (κρυφή)")</option>
+                    }
+                </select>
+                <partial name="_FieldError" model="@(new FieldError("CategoryId"))" />
+            </div>
+            <div class="field">
+                <label for="CategoryTypeId">Τύπος</label>
+                <select id="CategoryTypeId" name="CategoryTypeId">
+                    <option value="">Διαλέξτε τύπο</option>
+                    @foreach (var category in Model.Categories.Where(c => c.Types.Count > 0))
+                    {
+                        <optgroup label="@category.Name.El" data-category="@category.Id">
+                            @foreach (var type in category.Types)
+                            {
+                                <option value="@type.Id" selected="@(type.Id == input.CategoryTypeId)">@type.Name.El</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+                <partial name="_FieldError" model="@(new FieldError("CategoryTypeId"))" />
+            </div>
+        </div>
+        <partial name="_TextPair" model="@(new TextPair("Name", "Όνομα", input.Name, FormRules.NameLength))" />
+        <partial name="_TextPair" model="@(new TextPair("Summary", "Σύντομη περιγραφή", input.Summary, FormRules.SummaryLength, Hint: "μία γραμμή, φαίνεται και στις λίστες"))" />
+        <partial name="_TextPair" model="@(new TextPair("Description", "Περιγραφή", input.Description, FormRules.LongTextLength, Rows: 6, Hint: "προαιρετική"))" />
+        <div class="bo-columns">
+            <partial name="_TextField" model="@(new TextField("Price", "Τιμή σε ευρώ", input.Price, 12, "ολόκληρα ευρώ", IsNumber: true))" />
+            <partial name="_TextField" model="@(new TextField("PriceMax", "Υψηλότερη τιμή", input.PriceMax, 12, "προαιρετική· δείχνει «από – έως»", IsNumber: true))" />
+        </div>
+    </section>
+    <section class="bo-panel">
+        <h2>Υλικά</h2>
+        @if (Model.Groups.Count == 0)
+        {
+            <p class="bo-hint">Δεν υπάρχουν υλικά ακόμη. Προσθέστε τα από τη σελίδα <a asp-page="/Backoffice/Materials/Index">Υλικά</a>.</p>
+        }
+        else
+        {
+            <p class="bo-hint">Τσεκάρετε όσα προσφέρονται για αυτό το προϊόν. Το προεπιλεγμένο είναι αυτό που φαίνεται πρώτα.</p>
+        }
+        @foreach (var group in Model.Groups)
+        {
+            <fieldset class="bo-choices">
+                <legend>@group.Name.El</legend>
+                @foreach (var material in group.Materials)
+                {
+                    <div class="bo-material">
+                        <label class="bo-check">
+                            <input type="checkbox" name="MaterialIds" value="@material.Id" checked="@input.MaterialIds.Contains(material.Id)" />
+                            <span class="bo-swatch" style="background:@material.Colour"></span>@material.Name.El
+                        </label>
+                        <label class="bo-check">
+                            <input type="radio" name="SelectedMaterialIds[@group.Id]" value="@material.Id" checked="@(input.SelectedMaterialIds.GetValueOrDefault(group.Id) == material.Id)" />
+                            Προεπιλεγμένο<span class="visually-hidden">: @material.Name.El</span>
+                        </label>
+                    </div>
+                }
+            </fieldset>
+        }
+    </section>
+    <section class="bo-panel" data-rows>
+        <h2>Μεγέθη</h2>
+        <p class="bo-hint">Προαιρετικά, όπως «180 × 90 cm». Γράφονται ίδια και στις δύο γλώσσες.</p>
+        <div class="bo-rows" data-rows-body>
+            @for (var i = 0; i < input.Sizes.Count; i++)
+            {
+                <partial name="_SizeRow" model="@((i.ToString(), input.Sizes[i], input.Sizes[i].Key == input.SelectedSize))" />
+            }
+        </div>
+        <template><partial name="_SizeRow" model="@(("__index__", new ProductInput.SizeInput(), false))" /></template>
+        <button type="button" class="button button--secondary button--small" data-row-add>Προσθήκη μεγέθους</button>
+    </section>
+    <section class="bo-panel" data-rows>
+        <h2>Χαρακτηριστικά</h2>
+        <div class="bo-rows" data-rows-body>
+            @for (var i = 0; i < input.Specifications.Count; i++)
+            {
+                <partial name="_SpecificationRow" model="@((i.ToString(), input.Specifications[i]))" />
+            }
+        </div>
+        <template><partial name="_SpecificationRow" model="@(("__index__", new ProductInput.SpecificationInput()))" /></template>
+        <button type="button" class="button button--secondary button--small" data-row-add>Προσθήκη χαρακτηριστικού</button>
+    </section>
+    <div class="bo-actions">
+        <button type="submit" class="button button--primary">Αποθήκευση</button>
+        <a class="text-link" asp-page="Index" asp-route-category="@(Model.Saved?.CategoryId ?? input.CategoryId)">Ακύρωση</a>
+    </div>
+</form>
+@if (Model.Id is not null)
+{
+    <form method="post" asp-page="/Backoffice/Products/Edit" asp-page-handler="Delete" asp-route-id="@Model.Id" class="bo-delete"
+          data-confirm="Να διαγραφεί το προϊόν μαζί με τις φωτογραφίες του; Δεν αναιρείται. Αν θέλετε απλώς να μη φαίνεται, κάντε το κρυφό.">
+        <button type="submit" class="bo-danger">Διαγραφή προϊόντος</button>
+    </form>
+}
