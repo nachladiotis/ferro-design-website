@@ -1,11 +1,12 @@
 using FerroDesign.Web.Backoffice;
+using FerroDesign.Web.Catalog;
 using FerroDesign.Web.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace FerroDesign.Web.Pages.Backoffice.Products;
 
-public class EditModel(SiteDbContext db, ProductEditor editor) : BackofficePageModel
+public class EditModel(SiteDbContext db, ProductEditor editor, ProductPhotos photos) : BackofficePageModel
 {
     /// <summary>Null for a new product.</summary>
     [BindProperty(SupportsGet = true)]
@@ -61,6 +62,50 @@ public class EditModel(SiteDbContext db, ProductEditor editor) : BackofficePageM
 
     public async Task<IActionResult> OnPostDeleteAsync(CancellationToken cancellationToken) =>
         Id is { } id && await editor.DeleteAsync(id, cancellationToken) ? Done("Index", "Το προϊόν διαγράφηκε.") : NotFound();
+
+    // The handlers below answer backoffice.js, which leaves the rest of the form as it is.
+
+    public async Task<IActionResult> OnPostAddPhotoAsync(IFormFile? photo, CancellationToken cancellationToken)
+    {
+        if (Id is not { } id)
+        {
+            return NotFound();
+        }
+
+        if (photo is null)
+        {
+            return Refused("Δεν στάλθηκε αρχείο.");
+        }
+
+        await using var content = photo.OpenReadStream();
+        return await photos.AddAsync(id, content, cancellationToken) switch
+        {
+            null => NotFound(),
+            { Photo: { } added } => new JsonResult(new { id = added.Id, src = Url.Content(new Photo(added.Path).Small) }),
+            { Error: var error } => Refused(error!),
+        };
+    }
+
+    public async Task<IActionResult> OnPostRemovePhotoAsync(int photoId, CancellationToken cancellationToken) =>
+        (Id is { } id ? await photos.RemoveAsync(id, photoId, cancellationToken) : null) switch
+        {
+            null => NotFound(),
+            "" => new NoContentResult(),
+            var error => Refused(error),
+        };
+
+    public async Task<IActionResult> OnPostReorderPhotosAsync(int[] ids, CancellationToken cancellationToken)
+    {
+        if (Id is not { } id)
+        {
+            return NotFound();
+        }
+
+        await photos.ReorderAsync(id, ids, cancellationToken);
+        return new NoContentResult();
+    }
+
+    private static JsonResult Refused(string error) => new(new { error }) { StatusCode = StatusCodes.Status400BadRequest };
 
     /// <returns>False when there is no product with this id.</returns>
     private async Task<bool> LoadAsync(CancellationToken cancellationToken)

@@ -16,6 +16,7 @@ public static class BackofficeSetup
         builder.Services.AddSingleton<DatabaseState>();
         builder.Services.AddSingleton<CatalogPublisher>();
         builder.Services.AddScoped<ProductEditor>();
+        builder.Services.AddScoped<ProductPhotos>();
         builder.Services.AddSingleton(services =>
         {
             var folder = builder.Configuration.GetSection("Media").Get<MediaOptions>()?.Path;

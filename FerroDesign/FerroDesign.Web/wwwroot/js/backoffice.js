@@ -113,8 +113,9 @@ document.querySelectorAll("[data-reorder]").forEach((list) => {
         event.preventDefault();
         const over = event.target.closest("[data-id]");
         if (!over || over === dragged) return;
-        const { top, height } = over.getBoundingClientRect();
-        if (event.clientY < top + height / 2) over.before(dragged);
+        const { left, top, width, height } = over.getBoundingClientRect();
+        const isBefore = list.dataset.reorder === "across" ? event.clientX < left + width / 2 : event.clientY < top + height / 2;
+        if (isBefore) over.before(dragged);
         else over.after(dragged);
     });
     list.addEventListener("drop", (event) => event.preventDefault());
@@ -125,8 +126,79 @@ document.querySelectorAll("[data-reorder]").forEach((list) => {
     });
 });
 
+// Photos of a product: added one after the other and removed straight away, without the Save button.
+document.querySelectorAll("[data-photos]").forEach((list) => {
+    const input = document.querySelector("[data-photo-files]");
+    const progress = document.querySelector("[data-photo-progress]");
+    const status = document.querySelector("[data-reorder-status]");
+    const template = document.querySelector("[data-photo-template]");
+    const token = document.querySelector("[data-reorder-form] [name=__RequestVerificationToken]").value;
+    const failed = "Κάτι πήγε στραβά. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.";
+
+    // XMLHttpRequest because fetch cannot tell how much of an upload has been sent.
+    const post = (url, fields, onProgress) => new Promise((resolve) => {
+        const body = new FormData();
+        body.append("__RequestVerificationToken", token);
+        Object.entries(fields).forEach(([name, value]) => body.append(name, value));
+        const request = new XMLHttpRequest();
+        request.open("POST", url);
+        request.upload.addEventListener("progress", (event) => onProgress?.(event.loaded / event.total));
+        request.addEventListener("loadend", () => {
+            let answer = null;
+            try { answer = JSON.parse(request.responseText); } catch { /* no answer, or a page such as the login */ }
+            const ok = request.status === 204 || (request.status === 200 && answer !== null);
+            resolve({ answer, error: ok ? null : answer?.error ?? failed });
+        });
+        request.send(body);
+    });
+
+    const say = (lines) => status.replaceChildren(...lines.map((line) => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = line;
+        return paragraph;
+    }));
+
+    input.addEventListener("change", async () => {
+        const files = [...input.files];
+        const errors = [];
+        input.disabled = true;
+        progress.hidden = false;
+        for (const [index, file] of files.entries()) {
+            say([`Ανέβασμα ${index + 1} από ${files.length}…`, ...errors]);
+            progress.value = 0;
+            const { answer, error } = file.size > Number(input.dataset.maxBytes)
+                ? { error: "Το αρχείο ξεπερνά τα 20 MB." }
+                : await post(input.dataset.add, { photo: file }, (part) => { progress.value = part; });
+            if (error) {
+                errors.push(`${file.name}: ${error}`);
+                continue;
+            }
+            list.insertAdjacentHTML("beforeend", template.innerHTML.replaceAll("__id__", answer.id).replaceAll("__src__", answer.src));
+            list.lastElementChild.draggable = true;
+        }
+        const added = files.length - errors.length;
+        say([...(added > 0 ? [added === 1 ? "Προστέθηκε 1 φωτογραφία." : `Προστέθηκαν ${added} φωτογραφίες.`] : []), ...errors]);
+        progress.hidden = true;
+        input.disabled = false;
+        input.value = "";
+    });
+
+    list.addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-photo-remove]");
+        if (!button || !window.confirm("Να αφαιρεθεί η φωτογραφία; Δεν αναιρείται.")) return;
+        const item = button.closest("[data-id]");
+        button.disabled = true;
+        const { error } = await post(input.dataset.remove, { photoId: item.dataset.id });
+        button.disabled = false;
+        say([error ?? "Η φωτογραφία αφαιρέθηκε."]);
+        if (error) return;
+        item.remove();
+        input.focus();
+    });
+});
+
 // Tells about a file that is too large before it is sent.
-document.querySelectorAll("input[type=file][data-max-bytes]").forEach((input) =>
+document.querySelectorAll("input[type=file][data-max-bytes]:not([data-photo-files])").forEach((input) =>
     input.addEventListener("change", () => {
         const tooLarge = [...input.files].some((file) => file.size > Number(input.dataset.maxBytes));
         input.setCustomValidity(tooLarge ? "Το αρχείο ξεπερνά τα 20 MB." : "");

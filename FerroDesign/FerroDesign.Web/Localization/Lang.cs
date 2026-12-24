@@ -29,11 +29,17 @@ public static class Lang
         options.RequestCultureProviders.Clear();
         options.RequestCultureProviders.Add(new CustomRequestCultureProvider(context =>
         {
-            var culture = context.Request.Path.StartsWithSegments(EnglishPrefix) ? English : Greek;
+            var culture = context.Request.Path.StartsWithSegments(EnglishPrefix) || IsEnglishPreview(context.Request) ? English : Greek;
             return Task.FromResult<ProviderCultureResult?>(new ProviderCultureResult(culture));
         }));
         return options;
     }
+
+    /// <summary>The backoffice has no address under "/en", so its product preview is the one page that takes "?lang=en".</summary>
+    private static bool IsEnglishPreview(HttpRequest request) =>
+        request.Path.StartsWithSegments("/backoffice/products", out var rest)
+        && rest.Value!.EndsWith("/preview", StringComparison.OrdinalIgnoreCase)
+        && request.Query["lang"] == English;
 
     /// <summary>
     /// Path and query the visitor asked for. On the 404 page this is the original address,

@@ -34,8 +34,33 @@ public static class CatalogLoader
             shown.SelectMany(s => s.Products).ToList());
     }
 
+    /// <summary>One product as its page would show it, whatever its status. Used by the preview; what is missing stays empty.</summary>
+    /// <returns>Null when there is no such product.</returns>
+    public static async Task<(Product Product, Category Category, ProductStatus Status)?> LoadProductAsync(SiteDbContext db, int id, CancellationToken cancellationToken)
+    {
+        var category = await db.Categories
+            .AsNoTracking()
+            .AsSplitQuery()
+            .Where(c => c.Products.Any(p => p.Id == id))
+            .Include(c => c.Types)
+            .Include(c => c.Products.Where(p => p.Id == id)).ThenInclude(p => p.Type)
+            .Include(c => c.Products).ThenInclude(p => p.Photos)
+            .Include(c => c.Products).ThenInclude(p => p.Specifications)
+            .Include(c => c.Products).ThenInclude(p => p.Sizes)
+            .Include(c => c.Products).ThenInclude(p => p.Materials).ThenInclude(m => m.Material).ThenInclude(m => m.Group)
+            .OrderBy(c => c.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (category is null)
+        {
+            return null;
+        }
+
+        var product = ToProduct(category.Products[0], category.Slug ?? "");
+        return (product, ToCategory(category, [product]), category.Products[0].Status);
+    }
+
     private static Category ToCategory(CategoryEntity category, IEnumerable<Product> products) => new(
-        category.Slug!,
+        category.Slug ?? "",
         category.Name,
         category.Intro,
         category.Types.OrderBy(t => t.Position).ThenBy(t => t.Id).Select(t => new CategoryType(t.Key, t.Name)).ToList(),

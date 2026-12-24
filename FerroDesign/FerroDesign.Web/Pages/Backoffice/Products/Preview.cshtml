@@ -1,0 +1,21 @@
+@page "/backoffice/products/{id:int}/preview"
+@model FerroDesign.Web.Pages.Backoffice.Products.PreviewModel
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+    var name = Model.View.Product.Name;
+    ViewData["Title"] = name.Value;
+    ViewData["IsPreview"] = true;
+    // Built with Url.Page: links made with asp-page would carry the preview's language along.
+    var edit = Url.Page("/Backoffice/Products/Edit", new { id = Model.Id });
+}
+<link rel="stylesheet" href="~/css/backoffice.css" asp-append-version="true" />
+<div class="bo-preview" lang="el">
+    <strong>Προεπισκόπηση</strong>
+    <span class="bo-status">@StatusText.Of(Model.Status)</span>
+    <span class="bo-preview__languages">
+        <a href="?" aria-current="@(Lang.IsEnglish ? null : "true")">Ελληνικά</a>
+        <a href="?lang=en" aria-current="@(Lang.IsEnglish ? "true" : null)">Αγγλικά</a>
+    </span>
+    <a href="@edit">Επιστροφή στην επεξεργασία</a>
+</div>
+<partial name="_ProductPage" model="Model.View" />

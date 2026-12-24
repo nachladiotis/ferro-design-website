@@ -36,12 +36,24 @@
         <section class="bo-panel">
             <h2>Φωτογραφίες</h2>
             <partial name="_FieldError" model="@(new FieldError("Photos"))" />
-            <ul class="bo-photos">
+            <p class="bo-hint">
+                JPEG, PNG ή WebP έως 20 MB, τουλάχιστον 900 × 1200 pixel. Κόβονται όρθιες, 3:4. Η πρώτη είναι το εξώφυλλο.
+                Οι αλλαγές εδώ γίνονται αμέσως, χωρίς «Αποθήκευση».
+            </p>
+            <ul class="bo-photos" data-reorder="across" data-photos>
                 @foreach (var photo in saved.Photos)
                 {
-                    <li><img src="@Url.Content(new Photo(photo.Path).Small)" width="450" height="600" alt="" /></li>
+                    <partial name="_PhotoItem" model="@(($"{photo.Id}", Url.Content(new Photo(photo.Path).Small)))" />
                 }
             </ul>
+            <template data-photo-template><partial name="_PhotoItem" model="@(("__id__", "__src__"))" /></template>
+            <div class="field">
+                <label for="photo-files">Προσθήκη φωτογραφιών</label>
+                <input type="file" id="photo-files" multiple accept="image/jpeg,image/png,image/webp" data-photo-files data-max-bytes="@PhotoStore.MaxBytes"
+                       data-add="@Url.Page("Edit", "AddPhoto", new { id = Model.Id })" data-remove="@Url.Page("Edit", "RemovePhoto", new { id = Model.Id })" />
+            </div>
+            <progress data-photo-progress max="1" value="0" aria-label="Πρόοδος ανεβάσματος" hidden></progress>
+            <div class="bo-hint" role="status" data-reorder-status></div>
         </section>
     }
     else
@@ -142,11 +154,20 @@
     </section>
     <div class="bo-actions">
         <button type="submit" class="button button--primary">Αποθήκευση</button>
+        @if (Model.Id is not null)
+        {
+            <a class="button button--secondary" href="@Url.Page("Preview", new { id = Model.Id })" target="_blank" rel="noopener">Προεπισκόπηση</a>
+        }
         <a class="text-link" asp-page="Index" asp-route-category="@(Model.Saved?.CategoryId ?? input.CategoryId)">Ακύρωση</a>
     </div>
+    @if (Model.Id is not null)
+    {
+        <p class="bo-hint">Η προεπισκόπηση δείχνει ό,τι έχει αποθηκευτεί.</p>
+    }
 </form>
 @if (Model.Id is not null)
 {
+    <form method="post" asp-page="/Backoffice/Products/Edit" asp-page-handler="ReorderPhotos" asp-route-id="@Model.Id" data-reorder-form hidden></form>
     <form method="post" asp-page="/Backoffice/Products/Edit" asp-page-handler="Delete" asp-route-id="@Model.Id" class="bo-delete"
           data-confirm="Να διαγραφεί το προϊόν μαζί με τις φωτογραφίες του; Δεν αναιρείται. Αν θέλετε απλώς να μη φαίνεται, κάντε το κρυφό.">
         <button type="submit" class="bo-danger">Διαγραφή προϊόντος</button>
