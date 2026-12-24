@@ -34,7 +34,8 @@ If the site is running and locks its files, add `--configuration Release`.
 
 - Aspire 17 uses `AddDotnetProject(name, csprojPath)`; examples with `AddProject<Projects.X>` or an AppHost SDK are for older versions.
 - Database data is kept in the `ferro-postgres-data` volume. Tests start the AppHost with `UseVolumes=false` so they never touch it.
-- `DatabaseStartup` runs before the site accepts requests: it applies migrations, copies in the starting catalog once, and loads the catalog into memory. Because of this **the site must run as a single container**.
+- Sign in at `/backoffice` as `admin@ferrodesign.test`. Aspire makes up the password once; it is on the dashboard under Parameters (`backoffice-password`) and in the AppHost's user secrets.
+- `DatabaseStartup` runs before the site accepts requests: it applies migrations, creates the backoffice user if there is none, copies in the starting catalog once, and loads the catalog into memory. Because of this **the site must run as a single container**.
 - What happens without a database:
 
 | | No connection string | Database unreachable | Any other database error |
@@ -61,15 +62,35 @@ The site will run in a Linux container, so **every setting must work as an envir
 | `Email__Host` | `smtp.gmail.com` (`Email__Port` and `Email__UseStartTls` already default to 587 and true) |
 | `Email__UserName`, `Email__Password` | Gmail account and its Google app password |
 | `Email__From` | sender address |
+| `Backoffice__Email`, `Backoffice__Password` | the backoffice user, created at the first start. Later changes here do nothing: the password is changed in the backoffice, or reset by email |
+| `Media__Path` | folder for uploaded photos, e.g. `/media`; without it photos cannot be uploaded |
+| `AllowedHosts` | the site's domains, separated by `;`, so that password reset links always point to the real site |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` behind an HTTPS reverse proxy, otherwise language links come out as `http://` |
 
 - The container listens on port 8080. Checked with the `aspnet:11.0` image; images without ICU (Alpine, chiseled) need checking first, as Greek formatting depends on it.
 - Form protection keys are stored in `~/.aspnet/DataProtection-Keys`. Mount a volume there, or forms open during an update fail when submitted.
+- `Media__Path` must be a volume too, or uploaded photos are lost at every update. The container's user needs permission to write in it.
+- The reverse proxy must accept uploads of 25 MB (nginx allows 1 MB unless `client_max_body_size` is set).
+- The database user must be allowed to create and change tables, because the site applies migrations when it starts.
 - There is no Dockerfile yet, and `/health` is off in production.
 
 ## Knowledge graph
 
 `graphify-out/` holds a graph of this repository (`graph.html`, `graph.json`, `GRAPH_REPORT.md`) and is committed. Its cache and path files are machine-specific and ignored.
+
+## Backoffice
+
+Razor Pages under `Pages/Backoffice`, in Greek only and without an `/en` address, for one administrator (ASP.NET Core Identity, no roles). The whole folder needs sign-in except login and the two password reset pages. Rules and saving live in `Backoffice/`; page models stay thin.
+
+- **After every change to the catalog call `CatalogPublisher.RefreshAsync()`**, without the request's cancellation token. Nothing else updates the public pages.
+- `PublishingRules` says what a product or category needs before it may be shown. `Problem.Field` is the name of the form field, so the message appears next to it.
+- Statuses: `Visible`, `SoldOut` (listed, but asks instead of orders) and `Hidden` (404). A hidden category hides its products, and a category without shown products is left out. `CatalogLoader` applies this, so pages never see hidden items.
+- `Slug` and type `Key` are set once, by `Addresses`, and never change. Never recalculate them from a name.
+- Photos go through `PhotoStore`, which checks, crops and resizes them into `Media__Path` (locally `App_Data/media`), served under `/media`. Delete files only after the database change is saved; it leaves the photos in `wwwroot` alone.
+- The product form's photo changes are saved at once (`ProductPhotos`); everything else waits for Save (`ProductEditor`).
+- The preview (`/backoffice/products/{id}/preview`) draws the public `_ProductPage`. It is the only page that takes `?lang=en`.
+- Shared form pieces: `_TextPair`, `_TextField`, `_FieldError`, `_RowControls`, `_OrderControls`. `wwwroot/js/backoffice.js` works through `data-rows`, `data-reorder`, `data-photos`, `data-confirm`, `data-unsaved`. Razor writes `data-*` attributes even when their value is null, so do not make them conditional that way.
+- Tests use `BackofficeSite`, which starts the site with its own database, user and photo folder.
 
 ## Bilingual routing
 
@@ -87,7 +108,7 @@ Greek is the default at `/`; English lives under `/en`. **Only the URL decides t
 
 ## Catalog
 
-Pages, the layout menu and the 404 page read data only through `ICatalog`, which is synchronous because it always answers from memory. `CatalogStore` implements it and holds a `CatalogSnapshot`, an immutable copy of the whole catalog. After changing the database, load a new snapshot with `CatalogLoader` and pass it to `CatalogStore.Replace`; nothing else refreshes the pages.
+Pages, the layout menu and the 404 page read data only through `ICatalog`, which is synchronous because it always answers from memory. `CatalogStore` implements it and holds a `CatalogSnapshot`, an immutable copy of the whole catalog. After changing the database, call `CatalogPublisher.RefreshAsync()`, which loads a new snapshot and swaps it in.
 
 `InMemoryCatalog` is the sample catalog. It stands in for the database in development, and `StartingData` copies it into a new database once. **Editing it does not change a database that already has data.** `Featured()` picks products by hardcoded codes and skips missing ones.
 
@@ -103,7 +124,7 @@ A product with `PriceMax` set is "configurable" and shows "from €x" on cards a
 
 ## Not wired up yet
 
-- The catalog is in PostgreSQL, but there is no screen to edit it yet. The backoffice is designed in `docs/superpowers/specs/2026-12-24-backoffice-design.md`.
+- The home page hero, featured products, contact details, hours and social links are still fixed in code. Editing them in the backoffice is step 3 of `docs/superpowers/specs/2026-12-24-backoffice-design.md`.
 - The contact form validates and redirects but does not call `IEmailSender`.
 - There is no cart: orders are taken by phone or email. The product page has a call button and an "Order by email" link that fills in the product and chosen options. Phone and email live in `Contact.cs` (placeholders).
 - Search and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; the home hero is a stock photo from Unsplash (credited in `Index.cshtml`); every other product, category and page photo is a text placeholder.

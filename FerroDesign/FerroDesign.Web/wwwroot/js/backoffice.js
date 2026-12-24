@@ -45,7 +45,8 @@ document.querySelectorAll("form[data-confirm]").forEach((form) =>
 // Asks before leaving a form with unsaved changes. A form that came back with errors counts as changed.
 document.querySelectorAll("form[data-unsaved]").forEach((form) => {
     let unsaved = form.dataset.unsaved === "changed";
-    const mark = () => { unsaved = true; };
+    // Product photos are saved the moment they are chosen.
+    const mark = (event) => { if (!event.target.matches("[data-photo-files]")) unsaved = true; };
     form.addEventListener("input", mark);
     form.addEventListener("change", mark);
     // Pressing Save twice sends the form once. Coming back to the page with the browser's button allows it again.
