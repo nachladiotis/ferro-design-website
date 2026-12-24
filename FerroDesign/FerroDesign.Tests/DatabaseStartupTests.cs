@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using FerroDesign.Web;
 using FerroDesign.Web.Catalog;
@@ -48,6 +49,31 @@ public class DatabaseStartupTests(AppHostFixture fixture)
             _ => { calls++; throw Unavailable(); }, TimeSpan.Zero, TimeSpan.FromMilliseconds(1), Cancel));
 
         Assert.Equal(1, calls);
+    }
+
+    // The server answers, so waiting or falling back to sample data would hide the real problem.
+    [Theory]
+    [InlineData(PostgresErrorCodes.TooManyConnections, false)]
+    [InlineData(PostgresErrorCodes.InvalidPassword, false)]
+    [InlineData(PostgresErrorCodes.CannotConnectNow, true)]
+    [InlineData(PostgresErrorCodes.AdminShutdown, true)]
+    public void Only_a_server_that_is_starting_or_stopping_counts_as_unavailable(string sqlState, bool expected)
+    {
+        var error = new PostgresException("Refused", "FATAL", "FATAL", sqlState);
+
+        Assert.Equal(expected, StartupRetry.IsDatabaseUnavailable(error));
+        Assert.Equal(expected, StartupRetry.IsDatabaseUnavailable(new InvalidOperationException("Wrapped by EF Core", error)));
+    }
+
+    [Fact]
+    public async Task Production_waits_for_the_database_before_giving_up()
+    {
+        await using var site = Site("Production", NoDatabase, ("Database:StartupTimeoutSeconds", "3"));
+        var started = Stopwatch.GetTimestamp();
+
+        Assert.ThrowsAny<Exception>(site.CreateClient);
+
+        Assert.True(Stopwatch.GetElapsedTime(started) >= TimeSpan.FromSeconds(3));
     }
 
     [Fact]

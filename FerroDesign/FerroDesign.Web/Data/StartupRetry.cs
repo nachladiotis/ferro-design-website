@@ -28,19 +28,26 @@ public static class StartupRetry
     }
 
     /// <summary>
-    /// True when the database could not be reached, as opposed to refusing the login or a command.
+    /// True when the database could not be reached, or answered that it is starting or stopping. False when
+    /// it refused the login, had no free connections or rejected a command: waiting would hide the real problem.
     /// Looks at inner errors too, because EF Core may wrap the original one.
     /// </summary>
     public static bool IsDatabaseUnavailable(Exception error)
     {
+        var unreachable = false;
         for (var current = error; current is not null; current = current.InnerException)
         {
-            if (current is NpgsqlException { IsTransient: true })
+            // The server answered, so its own error code decides.
+            if (current is PostgresException answer)
             {
-                return true;
+                return answer.SqlState is PostgresErrorCodes.CannotConnectNow
+                    or PostgresErrorCodes.AdminShutdown
+                    or PostgresErrorCodes.CrashShutdown;
             }
+
+            unreachable |= current is NpgsqlException { IsTransient: true };
         }
 
-        return false;
+        return unreachable;
     }
 }
