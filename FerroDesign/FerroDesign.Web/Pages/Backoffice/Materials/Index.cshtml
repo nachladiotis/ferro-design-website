@@ -14,12 +14,13 @@
 }
 else
 {
-    <ul class="bo-list">
+    <ul class="bo-list" data-reorder>
         @foreach (var group in Model.Groups)
         {
-            <li class="bo-item">
+            <li class="bo-item" data-id="@group.Id">
+                <partial name="_OrderControls" model="@group.Name.El" />
                 <div class="bo-item__text">
-                    <a class="bo-item__name" asp-page="Edit" asp-route-id="@group.Id">@group.Name.El</a>
+                    <a class="bo-item__name" asp-page="Edit" asp-route-id="@group.Id" draggable="false">@group.Name.El</a>
                     <ul class="bo-swatches">
                         @foreach (var material in group.Materials)
                         {
@@ -30,4 +31,5 @@ else
             </li>
         }
     </ul>
+    <partial name="_ReorderForm" />
 }

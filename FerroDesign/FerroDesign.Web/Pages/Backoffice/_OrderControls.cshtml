@@ -1,0 +1,6 @@
+@* Buttons that move one item of a data-reorder list; see backoffice.js. The model is the item's name. *@
+@model string
+<div class="bo-order">
+    <button type="button" class="bo-icon-button" data-move="up" aria-label="Μετακίνηση πάνω: @Model"><partial name="_Icon" model="@("chevron-up")" /></button>
+    <button type="button" class="bo-icon-button" data-move="down" aria-label="Μετακίνηση κάτω: @Model"><partial name="_Icon" model="@("chevron-down")" /></button>
+</div>

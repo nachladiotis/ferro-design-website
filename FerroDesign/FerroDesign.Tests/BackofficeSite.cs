@@ -114,6 +114,16 @@ public sealed partial class BackofficeSite : IAsyncDisposable
         return await client.PostAsync(url, new FormUrlEncodedContent(form), Cancel);
     }
 
+    /// <summary>Posts a form that includes a file.</summary>
+    public async Task<HttpResponseMessage> PostFileAsync(string url, string name, byte[] file, (string Name, string Value)[] fields, string? page = null)
+    {
+        using var form = new MultipartFormDataContent();
+        foreach (var field in fields) form.Add(new StringContent(field.Value), field.Name);
+        form.Add(new StringContent(await TokenAsync(page ?? url)), "__RequestVerificationToken");
+        form.Add(new ByteArrayContent(file), name, "photo.jpg");
+        return await Client.PostAsync(url, form, Cancel);
+    }
+
     public Task<string> TokenAsync(string page) => TokenAsync(Client, page);
 
     private static async Task<string> TokenAsync(HttpClient client, string page) =>

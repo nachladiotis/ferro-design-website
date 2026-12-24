@@ -1,0 +1,10 @@
+@model (string Index, FerroDesign.Web.Pages.Backoffice.Categories.EditModel.TypeInput Input)
+@{
+    var name = $"Types[{Model.Index}]";
+}
+<div class="bo-row" data-row>
+    <input type="hidden" name="Types.Index" value="@Model.Index" />
+    <input type="hidden" name="@(name).Id" value="@Model.Input.Id" />
+    <partial name="_TextPair" model="@(new TextPair(name + ".Name", "Τύπος", Model.Input.Name, FormRules.NameLength))" />
+    <partial name="_RowControls" />
+</div>

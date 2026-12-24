@@ -1,0 +1,50 @@
+@page
+@model FerroDesign.Web.Pages.Backoffice.Categories.IndexModel
+@{
+    ViewData["Title"] = "Κατηγορίες";
+}
+<div class="bo-title">
+    <h1>Κατηγορίες</h1>
+    <a class="button button--primary" asp-page="Edit">Νέα κατηγορία</a>
+</div>
+@if (Model.Categories.Count == 0)
+{
+    <p class="bo-empty">Δεν υπάρχουν κατηγορίες ακόμη. Φτιάξτε την πρώτη για να προσθέσετε προϊόντα.</p>
+}
+else
+{
+    <p class="bo-intro">Με αυτή τη σειρά φαίνονται στο μενού και στην αρχική σελίδα.</p>
+    <ul class="bo-list" data-reorder>
+        @foreach (var category in Model.Categories)
+        {
+            <li class="bo-item" data-id="@category.Id">
+                <partial name="_OrderControls" model="@category.Name" />
+                @if (category.Cover is { } cover)
+                {
+                    <img class="bo-thumb" src="@Url.Content(cover.Small)" width="450" height="600" loading="lazy" alt="" draggable="false" />
+                }
+                else
+                {
+                    <span class="bo-thumb bo-thumb--empty">–</span>
+                }
+                <div class="bo-item__text">
+                    <a class="bo-item__name" asp-page="Edit" asp-route-id="@category.Id" draggable="false">@category.Name</a>
+                    <span class="bo-hint">@GreekText.Products(category.Products)</span>
+                </div>
+                @if (!category.IsVisible)
+                {
+                    <span class="bo-status bo-status--hidden">Κρυφή</span>
+                }
+                else if (category.ShownProducts == 0)
+                {
+                    <span class="bo-status bo-status--hidden">Ορατή, αλλά δεν έχει προϊόντα να δείξει</span>
+                }
+                else
+                {
+                    <span class="bo-status">Στο site</span>
+                }
+            </li>
+        }
+    </ul>
+    <partial name="_ReorderForm" />
+}

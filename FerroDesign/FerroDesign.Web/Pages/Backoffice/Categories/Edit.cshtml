@@ -1,0 +1,66 @@
+@page "{id:int?}"
+@model FerroDesign.Web.Pages.Backoffice.Categories.EditModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Νέα κατηγορία" : "Κατηγορία";
+}
+<p><a class="bo-back" asp-page="Index">Κατηγορίες</a></p>
+<h1>@ViewData["Title"]</h1>
+@* The address is written out so that saving after a refused delete does not delete. *@
+<form method="post" enctype="multipart/form-data" asp-page="/Backoffice/Categories/Edit" asp-route-id="@Model.Id" class="bo-form"
+      data-unsaved="@(ViewData.ModelState.IsValid ? "" : "changed")">
+    <partial name="_FormErrors" />
+    <section class="bo-panel">
+        <partial name="_TextPair" model="@(new TextPair("Name", "Όνομα", Model.Name, FormRules.NameLength))" />
+        <partial name="_TextPair" model="@(new TextPair("Intro", "Εισαγωγή", Model.Intro, FormRules.LongTextLength, Rows: 4, Hint: "φαίνεται στην αρχή της σελίδας της"))" />
+        <label class="bo-check">
+            <input type="checkbox" name="IsVisible" value="true" checked="@Model.IsVisible" />
+            Να φαίνεται στο site
+        </label>
+        <p class="bo-hint">
+            Εμφανίζεται όταν έχει τουλάχιστον ένα προϊόν ορατό ή εξαντλημένο. Αν την κρύψετε, κρύβονται και όλα τα προϊόντα της.
+            @if (Model.Slug is not null)
+            {
+                <br />
+                <text>Διεύθυνση: /category/@Model.Slug (δεν αλλάζει, για να μη χαλάνε οι σύνδεσμοι)</text>
+            }
+        </p>
+    </section>
+    <section class="bo-panel">
+        <h2>Φωτογραφία</h2>
+        <p class="bo-hint">Προαιρετική. Χωρίς αυτήν φαίνεται η πρώτη φωτογραφία του πρώτου προϊόντος.</p>
+        @if (Model.PhotoPath is { } path)
+        {
+            <img class="bo-cover" src="@Url.Content(new Photo(path).Small)" width="450" height="600" alt="Η φωτογραφία της κατηγορίας" />
+            <label class="bo-check"><input type="checkbox" name="RemovePhoto" value="true" checked="@Model.RemovePhoto" /> Αφαίρεση φωτογραφίας</label>
+        }
+        <div class="field">
+            <label for="Upload">@(Model.PhotoPath is null ? "Νέα φωτογραφία" : "Αντικατάσταση με νέα")</label>
+            <input type="file" id="Upload" name="Upload" accept="image/jpeg,image/png,image/webp" data-max-bytes="@PhotoStore.MaxBytes" aria-describedby="upload-hint" />
+            <span class="bo-hint" id="upload-hint">JPEG, PNG ή WebP έως 20 MB, τουλάχιστον 900 × 1200 pixel. Κόβεται όρθια, 3:4.</span>
+            <partial name="_FieldError" model="@(new FieldError("Upload"))" />
+        </div>
+    </section>
+    <section class="bo-panel" data-rows>
+        <h2>Τύποι</h2>
+        <p class="bo-hint">Τα φίλτρα της σελίδας της, όπως «Φαγητού» ή «Σαλονιού». Κάθε προϊόν ανήκει σε έναν τύπο.</p>
+        <div class="bo-rows" data-rows-body>
+            @for (var i = 0; i < Model.Types.Count; i++)
+            {
+                <partial name="_TypeRow" model="@((i.ToString(), Model.Types[i]))" />
+            }
+        </div>
+        <template><partial name="_TypeRow" model="@(("__index__", new EditModel.TypeInput()))" /></template>
+        <button type="button" class="button button--secondary button--small" data-row-add>Προσθήκη τύπου</button>
+    </section>
+    <div class="bo-actions">
+        <button type="submit" class="button button--primary">Αποθήκευση</button>
+        <a class="text-link" asp-page="Index">Ακύρωση</a>
+    </div>
+</form>
+@if (Model.Id is not null)
+{
+    <form method="post" asp-page="/Backoffice/Categories/Edit" asp-page-handler="Delete" asp-route-id="@Model.Id" class="bo-delete"
+          data-confirm="Να διαγραφεί η κατηγορία; Δεν αναιρείται.">
+        <button type="submit" class="bo-danger">Διαγραφή κατηγορίας</button>
+    </form>
+}
