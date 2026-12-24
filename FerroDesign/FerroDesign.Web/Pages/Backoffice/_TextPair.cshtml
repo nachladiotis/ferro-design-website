@@ -1,0 +1,24 @@
+@model TextPair
+<fieldset class="bo-pair">
+    <legend>@Model.Label @if (Model.Hint is not null) { <span class="bo-hint">@Model.Hint</span> }</legend>
+    @foreach (var (language, label, value) in new[] { ("El", "Ελληνικά", Model.Value.El), ("En", "Αγγλικά", Model.Value.En) })
+    {
+        var name = $"{Model.Name}.{language}";
+        var id = FormParts.Id(name);
+        var invalid = ViewData.ModelState.TryGetValue(name, out var entry) && entry.Errors.Count > 0;
+        <div class="field">
+            <label for="@id">@label</label>
+            @if (Model.Rows > 1)
+            {
+                <textarea id="@id" name="@name" rows="@Model.Rows" maxlength="@Model.MaxLength" lang="@language.ToLowerInvariant()"
+                          aria-invalid="@(invalid ? "true" : null)" aria-describedby="@(invalid ? id + "-error" : null)">@value</textarea>
+            }
+            else
+            {
+                <input id="@id" name="@name" value="@value" maxlength="@Model.MaxLength" lang="@language.ToLowerInvariant()" autocomplete="off"
+                       aria-invalid="@(invalid ? "true" : null)" aria-describedby="@(invalid ? id + "-error" : null)" />
+            }
+            <partial name="_FieldError" model="new FieldError(name)" />
+        </div>
+    }
+</fieldset>

@@ -22,7 +22,7 @@ public sealed class BackofficeAvailability(RequestDelegate next, DatabaseState d
         <body class="bo">
             <main class="bo-narrow">
                 <h1>Η βάση δεδομένων δεν είναι διαθέσιμη</h1>
-                <p>Ό,τι στείλατε μόλις τώρα δεν αποθηκεύτηκε. Περιμένετε λίγο και δοκιμάστε ξανά.</p>
+                <p>Περιμένετε λίγο και δοκιμάστε ξανά. Αν μόλις πατήσατε «Αποθήκευση», ελέγξτε αν η αλλαγή έγινε.</p>
                 <p><a class="text-link" href="/backoffice">Δοκιμή ξανά</a></p>
             </main>
         </body>

@@ -123,6 +123,9 @@ public sealed partial class BackofficeSite : IAsyncDisposable
     public static async Task<string> ReadAsync(HttpResponseMessage response) =>
         WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync(Cancel));
 
+    /// <summary>Names of the form fields that have an error message next to them, in page order.</summary>
+    public static string[] FieldsWithErrors(string page) => FieldError().Matches(page).Select(m => m.Groups[1].Value).ToArray();
+
     public async ValueTask DisposeAsync()
     {
         Client.Dispose();
@@ -130,6 +133,9 @@ public sealed partial class BackofficeSite : IAsyncDisposable
         if (_ownsDatabase) await _database.DisposeAsync();
         if (Directory.Exists(MediaFolder)) Directory.Delete(MediaFolder, recursive: true);
     }
+
+    [GeneratedRegex("data-error-for=\"([^\"]+)\"")]
+    private static partial Regex FieldError();
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
     private static partial Regex Token();

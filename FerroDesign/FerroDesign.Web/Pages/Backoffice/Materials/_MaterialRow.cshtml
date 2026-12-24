@@ -1,0 +1,16 @@
+@model (string Index, FerroDesign.Web.Pages.Backoffice.Materials.EditModel.MaterialInput Input)
+@{
+    var name = $"Materials[{Model.Index}]";
+    var id = FormParts.Id(name + ".Colour");
+}
+<div class="bo-row" data-row>
+    <input type="hidden" name="Materials.Index" value="@Model.Index" />
+    <input type="hidden" name="@(name).Id" value="@Model.Input.Id" />
+    <partial name="_TextPair" model="@(new TextPair(name + ".Name", "Υλικό", Model.Input.Name, FormRules.NameLength))" />
+    <div class="field bo-colour">
+        <label for="@id">Χρώμα</label>
+        <input type="color" id="@id" name="@(name).Colour" value="@Model.Input.Colour" />
+        <partial name="_FieldError" model="@(new FieldError(name + ".Colour"))" />
+    </div>
+    <partial name="_RowControls" />
+</div>

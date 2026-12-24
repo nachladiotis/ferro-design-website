@@ -29,6 +29,7 @@
         {
             <nav class="bo-nav" aria-label="Διαχείριση">
                 <a asp-page="/Backoffice/Products/Index" aria-current="@Current("/Backoffice/Products/")">Προϊόντα</a>
+                <a asp-page="/Backoffice/Materials/Index" aria-current="@Current("/Backoffice/Materials/")">Υλικά</a>
             </nav>
             <div class="bo-header__account">
                 <a asp-page="/Index" target="_blank" rel="noopener">Άνοιγμα site</a>
@@ -44,5 +45,6 @@
         }
         @RenderBody()
     </main>
+    <script src="~/js/backoffice.js" asp-append-version="true"></script>
 </body>
 </html>

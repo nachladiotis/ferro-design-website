@@ -65,26 +65,20 @@ public static class CatalogLoader
             .GroupBy(m => m.Material.OptionGroupId)
             .Select(g => (Group: g.First().Material.Group, Offered: g.OrderBy(m => m.Material.Position).ToList()))
             .OrderBy(g => g.Group.Position)
-            .Select(g => new OptionGroup(
+            .Select(g => Choice(
                 g.Group.Name,
                 g.Offered.Select(m => new OptionChoice(m.Material.Name, m.Material.Colour)).ToList(),
-                (g.Offered.Find(m => m.IsSelected) ?? g.Offered[0]).Material.Name.Key));
+                g.Offered.FindIndex(m => m.IsSelected)));
 
     private static IEnumerable<OptionGroup> SizeOptions(ProductEntity product)
     {
         var sizes = product.Sizes.OrderBy(s => s.Position).ToList();
-        if (sizes.Count == 0)
-        {
-            return [];
-        }
-
-        var selected = sizes.Find(s => s.IsSelected) ?? sizes[0];
-        return
-        [
-            new OptionGroup(
-                OptionGroup.SizeName,
-                sizes.Select(s => new OptionChoice(new Text(s.Label, s.Label))).ToList(),
-                new Text(selected.Label, selected.Label).Key),
-        ];
+        return sizes.Count == 0
+            ? []
+            : [Choice(OptionGroup.SizeName, sizes.Select(s => new OptionChoice(new Text(s.Label, s.Label))).ToList(), sizes.FindIndex(s => s.IsSelected))];
     }
+
+    /// <param name="selected">-1 when none is marked; the first is then selected.</param>
+    private static OptionGroup Choice(Text name, List<OptionChoice> choices, int selected) =>
+        new(name, choices, choices[Math.Max(selected, 0)]);
 }

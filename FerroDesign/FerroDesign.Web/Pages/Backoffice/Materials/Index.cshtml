@@ -1,0 +1,33 @@
+@page
+@model FerroDesign.Web.Pages.Backoffice.Materials.IndexModel
+@{
+    ViewData["Title"] = "Υλικά";
+}
+<div class="bo-title">
+    <h1>Υλικά</h1>
+    <a class="button button--primary" asp-page="Edit">Νέα ομάδα</a>
+</div>
+<p class="bo-intro">Τα υλικά και τα φινιρίσματα που μπορούν να διαλέξουν όλα τα προϊόντα. Μια αλλαγή εδώ φαίνεται σε κάθε προϊόν που τα έχει.</p>
+@if (Model.Groups.Count == 0)
+{
+    <p class="bo-empty">Δεν υπάρχουν υλικά ακόμη. Φτιάξτε την πρώτη ομάδα, για παράδειγμα «Επιφάνεια».</p>
+}
+else
+{
+    <ul class="bo-list">
+        @foreach (var group in Model.Groups)
+        {
+            <li class="bo-item">
+                <div class="bo-item__text">
+                    <a class="bo-item__name" asp-page="Edit" asp-route-id="@group.Id">@group.Name.El</a>
+                    <ul class="bo-swatches">
+                        @foreach (var material in group.Materials)
+                        {
+                            <li><span class="bo-swatch" style="background:@material.Colour"></span>@material.Name.El</li>
+                        }
+                    </ul>
+                </div>
+            </li>
+        }
+    </ul>
+}

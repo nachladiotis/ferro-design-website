@@ -26,13 +26,11 @@ public sealed record Category(
 /// <param name="Key">Value used in filter links. Stays the same when the type is renamed.</param>
 public sealed record CategoryType(string Key, Text Name);
 
-/// <param name="Selected">Key of the choice selected by default.</param>
-public sealed record OptionGroup(Text Name, IReadOnlyList<OptionChoice> Choices, string Selected)
+/// <param name="SelectedChoice">The one of <paramref name="Choices"/> that is selected by default.</param>
+public sealed record OptionGroup(Text Name, IReadOnlyList<OptionChoice> Choices, OptionChoice SelectedChoice)
 {
     /// <summary>Name of the group that holds a product's sizes.</summary>
     public static readonly Text SizeName = new("Μέγεθος", "Size");
-
-    public OptionChoice SelectedChoice => Choices.FirstOrDefault(c => c.Name.Key == Selected) ?? Choices[0];
 }
 
 /// <param name="Swatch">CSS colour for material swatches; null for text options such as sizes.</param>

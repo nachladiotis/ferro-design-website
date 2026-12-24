@@ -1,0 +1,36 @@
+@page "{id:int?}"
+@model FerroDesign.Web.Pages.Backoffice.Materials.EditModel
+@{
+    ViewData["Title"] = Model.Id is null ? "Νέα ομάδα υλικών" : "Ομάδα υλικών";
+}
+<p><a class="bo-back" asp-page="Index">Υλικά</a></p>
+<h1>@ViewData["Title"]</h1>
+@* The address is written out so that saving after a refused delete does not delete. *@
+<form method="post" asp-page="/Backoffice/Materials/Edit" asp-route-id="@Model.Id" class="bo-form" data-unsaved="@(ViewData.ModelState.IsValid ? "" : "changed")">
+    <partial name="_FormErrors" />
+    <section class="bo-panel">
+        <partial name="_TextPair" model="@(new TextPair("Name", "Όνομα ομάδας", Model.Name, FormRules.NameLength, Hint: "όπως «Επιφάνεια»"))" />
+    </section>
+    <section class="bo-panel" data-rows>
+        <h2>Υλικά της ομάδας</h2>
+        <div class="bo-rows" data-rows-body>
+            @for (var i = 0; i < Model.Materials.Count; i++)
+            {
+                <partial name="_MaterialRow" model="@((i.ToString(), Model.Materials[i]))" />
+            }
+        </div>
+        <template><partial name="_MaterialRow" model="@(("__index__", new EditModel.MaterialInput { Colour = "#888888" }))" /></template>
+        <button type="button" class="button button--secondary button--small" data-row-add>Προσθήκη υλικού</button>
+    </section>
+    <div class="bo-actions">
+        <button type="submit" class="button button--primary">Αποθήκευση</button>
+        <a class="text-link" asp-page="Index">Ακύρωση</a>
+    </div>
+</form>
+@if (Model.Id is not null)
+{
+    <form method="post" asp-page="/Backoffice/Materials/Edit" asp-page-handler="Delete" asp-route-id="@Model.Id" class="bo-delete"
+          data-confirm="Να διαγραφεί η ομάδα και όλα τα υλικά της; Δεν αναιρείται.">
+        <button type="submit" class="bo-danger">Διαγραφή ομάδας</button>
+    </form>
+}

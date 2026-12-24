@@ -1,0 +1,13 @@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="bo-alert" role="alert">
+        <p><strong>Δεν αποθηκεύτηκε.</strong> Διορθώστε όσα σημειώνονται και αποθηκεύστε ξανά.</p>
+        @if (ViewData.ModelState.TryGetValue("", out var general))
+        {
+            foreach (var error in general.Errors)
+            {
+                <p>@error.ErrorMessage</p>
+            }
+        }
+    </div>
+}

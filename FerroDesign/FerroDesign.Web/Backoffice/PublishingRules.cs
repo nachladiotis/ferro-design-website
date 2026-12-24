@@ -68,7 +68,8 @@ public static class PublishingRules
 
     public static bool IsBlank(Text text) => string.IsNullOrWhiteSpace(text.El) && string.IsNullOrWhiteSpace(text.En);
 
-    private static void CheckBoth(List<Problem> problems, string field, Text text)
+    /// <summary>Asks for whichever language is missing.</summary>
+    public static void CheckBoth(List<Problem> problems, string field, Text text)
     {
         if (string.IsNullOrWhiteSpace(text.El)) problems.Add(new(field + ".El", Greek));
         if (string.IsNullOrWhiteSpace(text.En)) problems.Add(new(field + ".En", English));

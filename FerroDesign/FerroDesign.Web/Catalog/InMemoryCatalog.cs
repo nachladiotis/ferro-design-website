@@ -79,18 +79,19 @@ public static partial class InMemoryCatalog
             });
         }
 
-        OptionGroup Tops(string selected = "oak") => new(T("Επιφάνεια", "Top"),
+        OptionGroup Group(Text name, OptionChoice[] choices, string selected) => new(name, choices, choices.Single(c => c.Name.Key == selected));
+        OptionGroup Tops(string selected = "oak") => Group(T("Επιφάνεια", "Top"),
         [
             new(T("Δρυς", "Oak"), "#B88C61"), new(T("Καρυδιά", "Walnut"), "#5C3D29"),
             new(T("Μάρμαρο", "Marble"), "#E6E3DC"), new(T("Γυαλί", "Glass"), "#D1E0E0"),
         ], selected);
-        OptionGroup Finish(string selected = "matte-black") => new(T("Φινίρισμα βάσης", "Base finish"),
+        OptionGroup Finish(string selected = "matte-black") => Group(T("Φινίρισμα βάσης", "Base finish"),
         [
             new(T("Ματ μαύρο", "Matte black"), "#141414"), new(T("Ακατέργαστο ατσάλι", "Raw steel"), "#737578"),
             new(T("Μπρούντζος", "Bronze"), "#8C6B40"),
         ], selected);
         OptionGroup Sizes(string selected, params string[] sizes) =>
-            new(OptionGroup.SizeName, sizes.Select(s => new OptionChoice(T(s, s))).ToList(), Slugify(selected));
+            Group(OptionGroup.SizeName, sizes.Select(s => new OptionChoice(T(s, s))).ToArray(), Slugify(selected));
 
         // Workshop pieces with real photos. Prices are placeholders until the workshop sets them.
         const string tables = "tables";
