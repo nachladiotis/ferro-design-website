@@ -2,15 +2,12 @@ using System.Text.RegularExpressions;
 
 namespace FerroDesign.Web.Catalog;
 
-/// <summary>Sample catalog used until the PostgreSQL database is added.</summary>
-public sealed partial class InMemoryCatalog : ICatalog
+/// <summary>The sample catalog, used in development when there is no database.</summary>
+public static partial class InMemoryCatalog
 {
-    private readonly List<Category> _categories;
-    private readonly List<Product> _products;
-
-    public InMemoryCatalog()
+    public static CatalogSnapshot CreateSample()
     {
-        _categories =
+        List<Category> categories =
         [
             new("tables", T("Τραπέζια", "Tables"),
                 T("Τραπέζια φαγητού, σαλονιού, βοηθητικά και γραφεία, σε συγκολλημένους μεταλλικούς σκελετούς με επιφάνεια από μασίφ ξύλο, πέτρα ή γυαλί.",
@@ -49,47 +46,8 @@ public sealed partial class InMemoryCatalog : ICatalog
                 [T("Σπίτια", "Homes"), T("Εστιατόρια", "Restaurants"), T("Γραφεία", "Offices")]),
         ];
 
-        _products = Seed();
+        return new CatalogSnapshot(categories, Seed());
     }
-
-    public IReadOnlyList<Category> Categories => _categories;
-
-    public Category? FindCategory(string slug) =>
-        _categories.FirstOrDefault(c => c.Slug.Equals(slug, StringComparison.OrdinalIgnoreCase));
-
-    public Product? FindProduct(string slug) =>
-        _products.FirstOrDefault(p => p.Slug.Equals(slug, StringComparison.OrdinalIgnoreCase));
-
-    public int CountProducts(string categorySlug) => _products.Count(p => p.CategorySlug == categorySlug);
-
-    public IReadOnlyList<Product> ProductsIn(string categorySlug, string? subcategory, ProductSort sort)
-    {
-        var query = _products.Where(p => p.CategorySlug == categorySlug);
-        if (!string.IsNullOrEmpty(subcategory))
-        {
-            query = query.Where(p => p.Subcategory.Equals(subcategory, StringComparison.OrdinalIgnoreCase));
-        }
-
-        query = sort switch
-        {
-            ProductSort.Newest => query.OrderByDescending(p => p.AddedOn),
-            ProductSort.PriceAscending => query.OrderBy(p => p.Price),
-            ProductSort.PriceDescending => query.OrderByDescending(p => p.Price),
-            _ => query.OrderBy(p => p.Popularity),
-        };
-        return query.ToList();
-    }
-
-    public IReadOnlyList<Product> Featured() =>
-        new[] { "FD-S051", "FD-C110", "FD-C100", "FD-S050" }
-            .Select(code => _products.First(p => p.Code == code))
-            .ToList();
-
-    public IReadOnlyList<Product> Related(Product product, int count) =>
-        _products.Where(p => p.CategorySlug == product.CategorySlug && p.Slug != product.Slug)
-            .OrderBy(p => p.Popularity)
-            .Take(count)
-            .ToList();
 
     private static Text T(string el, string en) => new(el, en);
 

@@ -9,8 +9,8 @@ public enum ProductSort
 }
 
 /// <summary>
-/// Read access to categories and products. The in-memory version holds sample data;
-/// a database-backed version can replace it later without changing the pages.
+/// Read access to categories and products for the public pages. Synchronous because it is always
+/// answered from memory, see <see cref="CatalogStore"/>.
 /// </summary>
 public interface ICatalog
 {

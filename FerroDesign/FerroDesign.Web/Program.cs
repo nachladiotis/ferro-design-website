@@ -17,7 +17,10 @@ builder.Services.AddRazorPages(options => options.Conventions.Add(new CultureRou
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
 // Sample data for now; the catalog does not use the PostgreSQL connection yet.
-builder.Services.AddSingleton<ICatalog, InMemoryCatalog>();
+var catalog = new CatalogStore();
+catalog.Replace(InMemoryCatalog.CreateSample());
+builder.Services.AddSingleton(catalog);
+builder.Services.AddSingleton<ICatalog>(catalog);
 
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();

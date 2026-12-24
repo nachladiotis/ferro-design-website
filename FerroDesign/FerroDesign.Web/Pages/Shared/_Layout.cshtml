@@ -77,10 +77,13 @@
                     }
                 </ol>
             </nav>
-            <figure class="menu__preview" aria-hidden="true">
-                <div class="placeholder menu__preview-image" data-menu-preview-image>@Catalog.Categories[0].PhotoNote</div>
-                <figcaption data-menu-preview-caption>@string.Join(", ", Catalog.Categories[0].Subcategories)</figcaption>
-            </figure>
+            @if (Catalog.Categories.FirstOrDefault() is { } first)
+            {
+                <figure class="menu__preview" aria-hidden="true">
+                    <div class="placeholder menu__preview-image" data-menu-preview-image>@first.PhotoNote</div>
+                    <figcaption data-menu-preview-caption>@string.Join(", ", first.Subcategories)</figcaption>
+                </figure>
+            }
         </div>
         <div class="menu__secondary">
             <a asp-page="/About">@L["About the workshop"]</a>
