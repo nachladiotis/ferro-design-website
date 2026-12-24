@@ -1,5 +1,6 @@
 using FerroDesign.Web;
 using FerroDesign.Web.Catalog;
+using FerroDesign.Web.Data;
 using FerroDesign.Web.Email;
 using FerroDesign.Web.Localization;
 
@@ -7,7 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Health checks, logs and tracing; the connection string comes from the AppHost or the server's settings.
 builder.AddServiceDefaults();
-builder.AddNpgsqlDataSource("ferrodb");
+builder.AddNpgsqlDbContext<SiteDbContext>("ferrodb", settings => settings.DisableRetry = true);
 
 // Add services to the container.
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
