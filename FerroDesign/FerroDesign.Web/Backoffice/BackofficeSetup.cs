@@ -1,5 +1,6 @@
 using FerroDesign.Web.Data;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.FileProviders;
 
 namespace FerroDesign.Web.Backoffice;
 
@@ -14,6 +15,16 @@ public static class BackofficeSetup
         builder.Services.Configure<BackofficeOptions>(builder.Configuration.GetSection("Backoffice"));
         builder.Services.AddSingleton<DatabaseState>();
         builder.Services.AddSingleton<CatalogPublisher>();
+        builder.Services.AddSingleton(services =>
+        {
+            var folder = builder.Configuration.GetSection("Media").Get<MediaOptions>()?.Path;
+            if (string.IsNullOrWhiteSpace(folder) && builder.Environment.IsDevelopment())
+            {
+                folder = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "media");
+            }
+
+            return new PhotoStore(folder, services.GetRequiredService<ILogger<PhotoStore>>());
+        });
 
         builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         builder.Services.AddIdentityCore<IdentityUser>(options =>
@@ -47,6 +58,26 @@ public static class BackofficeSetup
 
                 return Task.CompletedTask;
             };
+        });
+    }
+
+    /// <summary>Serves uploaded photos under "/media". A changed photo gets a new name, so browsers may keep them.</summary>
+    public static void UseUploadedPhotos(this WebApplication app)
+    {
+        if (app.Services.GetRequiredService<PhotoStore>().Folder is not { } folder)
+        {
+            return;
+        }
+
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(folder),
+            RequestPath = "/media",
+            OnPrepareResponse = context =>
+            {
+                context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable";
+                context.Context.Response.Headers.XContentTypeOptions = "nosniff";
+            },
         });
     }
 }

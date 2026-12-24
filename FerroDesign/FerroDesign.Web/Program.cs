@@ -50,6 +50,7 @@ app.UseRequestLocalization(Lang.CreateOptions());
 
 app.UseStatusCodePagesWithReExecute("/not-found");
 app.UseHttpsRedirection();
+app.UseUploadedPhotos();
 
 app.UseRouting();
 

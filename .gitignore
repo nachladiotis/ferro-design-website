@@ -35,6 +35,9 @@ packages/
 # Local tool settings (Claude Code)
 .claude/
 
+# Photos uploaded in the local backoffice
+FerroDesign/FerroDesign.Web/App_Data/
+
 # graphify: the graph is committed; these hold local paths
 graphify-out/cache/
 graphify-out/manifest.json
