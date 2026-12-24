@@ -77,6 +77,32 @@ public class SignInTests(AppHostFixture fixture)
         Assert.Equal(expected, response.Headers.Location!.OriginalString);
     }
 
+    // Browsers send the sign-in cookie only to "/backoffice" in small letters.
+    [Theory, Trait("Category", "Docker")]
+    [InlineData("/Backoffice", "/backoffice")]
+    [InlineData("/BACKOFFICE/products?category=1", "/backoffice/products?category=1")]
+    public async Task Capital_letters_lead_to_the_real_address(string typed, string expected)
+    {
+        await using var site = await BackofficeSite.StartAsync(fixture);
+
+        using var response = await site.Client.GetAsync(typed, Cancel);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal(expected, response.Headers.Location!.OriginalString);
+    }
+
+    [Theory, Trait("Category", "Docker")]
+    [InlineData(null, true)]
+    [InlineData("localhost", false)]
+    public async Task Missing_allowed_hosts_is_reported(string? allowedHosts, bool reported)
+    {
+        await using var site = await BackofficeSite.StartAsync(fixture, allowedHosts: allowedHosts);
+
+        Assert.Equal(HttpStatusCode.OK, await site.StatusAsync("/"));
+
+        Assert.Equal(reported, site.Logs.Text.Contains("Error: AllowedHosts"));
+    }
+
     [Fact, Trait("Category", "Docker")]
     public async Task Sign_out_ends_the_session()
     {

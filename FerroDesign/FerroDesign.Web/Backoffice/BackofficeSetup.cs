@@ -63,6 +63,15 @@ public static class BackofficeSetup
         });
     }
 
+    /// <summary>Password reset links use the address of the request, so only the site's own domains may be accepted.</summary>
+    public static void CheckAllowedHosts(this WebApplication app)
+    {
+        if (!app.Environment.IsDevelopment() && app.Configuration["AllowedHosts"] is null or "" or "*")
+        {
+            app.Logger.LogError("AllowedHosts is not set to the site's domains, so a password reset email could link to someone else's site.");
+        }
+    }
+
     /// <summary>Serves uploaded photos under "/media". A changed photo gets a new name, so browsers may keep them.</summary>
     public static void UseUploadedPhotos(this WebApplication app)
     {

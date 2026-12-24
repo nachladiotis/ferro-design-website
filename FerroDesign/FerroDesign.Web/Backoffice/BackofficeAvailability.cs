@@ -5,6 +5,8 @@ namespace FerroDesign.Web.Backoffice;
 /// <summary>
 /// Answers backoffice requests with a clear page when there is no database, either since the site started
 /// or because it went down while the administrator was working. Public pages do not need it.
+/// Also corrects an address typed with capital letters: browsers send the sign-in cookie only to
+/// "/backoffice" exactly, so "/Backoffice" would ask for sign-in for ever.
 /// </summary>
 public sealed class BackofficeAvailability(RequestDelegate next, DatabaseState database, ILogger<BackofficeAvailability> logger)
 {
@@ -31,9 +33,16 @@ public sealed class BackofficeAvailability(RequestDelegate next, DatabaseState d
 
     public async Task InvokeAsync(HttpContext context)
     {
-        if (!context.Request.Path.StartsWithSegments("/backoffice"))
+        if (!context.Request.Path.StartsWithSegments("/backoffice", out var rest))
         {
             await next(context);
+            return;
+        }
+
+        if (HttpMethods.IsGet(context.Request.Method) &&
+            !context.Request.Path.StartsWithSegments("/backoffice", StringComparison.Ordinal))
+        {
+            context.Response.Redirect(context.Request.PathBase + "/backoffice" + rest.ToUriComponent() + context.Request.QueryString);
             return;
         }
 

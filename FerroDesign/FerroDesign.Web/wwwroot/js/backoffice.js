@@ -42,6 +42,9 @@ document.querySelectorAll("form[data-confirm]").forEach((form) =>
     })
 );
 
+// True while product photos are being sent. Leaving the page then would lose the ones still waiting.
+let uploading = false;
+
 // Asks before leaving a form with unsaved changes. A form that came back with errors counts as changed.
 document.querySelectorAll("form[data-unsaved]").forEach((form) => {
     let unsaved = form.dataset.unsaved === "changed";
@@ -52,16 +55,21 @@ document.querySelectorAll("form[data-unsaved]").forEach((form) => {
     // Pressing Save twice sends the form once. Coming back to the page with the browser's button allows it again.
     let sent = false;
     form.addEventListener("submit", (event) => {
+        if (uploading) {
+            event.preventDefault();
+            window.alert("Οι φωτογραφίες ανεβαίνουν ακόμη. Περιμένετε να τελειώσουν και πατήστε ξανά «Αποθήκευση».");
+            return;
+        }
         if (sent) event.preventDefault();
         sent = true;
     });
     window.addEventListener("pageshow", () => { sent = false; });
-    // Any form that is really sent, including the delete button's, leaves on purpose.
+    // Saving and a confirmed delete leave on purpose. Signing out does not save, so it asks.
     document.addEventListener("submit", (event) => {
-        if (!event.defaultPrevented) unsaved = false;
+        if (!event.defaultPrevented && (event.target === form || event.target.matches("[data-confirm]"))) unsaved = false;
     });
     window.addEventListener("beforeunload", (event) => {
-        if (unsaved) event.preventDefault();
+        if (unsaved || uploading) event.preventDefault();
     });
 });
 
@@ -163,6 +171,7 @@ document.querySelectorAll("[data-photos]").forEach((list) => {
         const files = [...input.files];
         const errors = [];
         input.disabled = true;
+        uploading = true;
         progress.hidden = false;
         for (const [index, file] of files.entries()) {
             say([`Ανέβασμα ${index + 1} από ${files.length}…`, ...errors]);
@@ -180,6 +189,7 @@ document.querySelectorAll("[data-photos]").forEach((list) => {
         const added = files.length - errors.length;
         say([...(added > 0 ? [added === 1 ? "Προστέθηκε 1 φωτογραφία." : `Προστέθηκαν ${added} φωτογραφίες.`] : []), ...errors]);
         progress.hidden = true;
+        uploading = false;
         input.disabled = false;
         input.value = "";
     });

@@ -24,7 +24,7 @@ public sealed partial class BackofficeSite : IAsyncDisposable
     private readonly bool _ownsDatabase;
     private readonly WebApplicationFactory<SharedResource> _site;
 
-    private BackofficeSite(TestDatabase database, bool ownsDatabase, string password)
+    private BackofficeSite(TestDatabase database, bool ownsDatabase, string password, string? allowedHosts = null)
     {
         _database = database;
         _ownsDatabase = ownsDatabase;
@@ -36,6 +36,7 @@ public sealed partial class BackofficeSite : IAsyncDisposable
             builder.UseSetting("Backoffice:Email", Email);
             builder.UseSetting("Backoffice:Password", password);
             builder.UseSetting("Media:Path", MediaFolder);
+            if (allowedHosts is not null) builder.UseSetting("AllowedHosts", allowedHosts);
             builder.ConfigureLogging(logging => logging.AddProvider(Logs));
             builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Singleton<IEmailSender>(Emails)));
         });
@@ -50,8 +51,8 @@ public sealed partial class BackofficeSite : IAsyncDisposable
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
-    public static async Task<BackofficeSite> StartAsync(AppHostFixture fixture, string password = Password) =>
-        new(await TestDatabase.CreateAsync(fixture), ownsDatabase: true, password);
+    public static async Task<BackofficeSite> StartAsync(AppHostFixture fixture, string password = Password, string? allowedHosts = null) =>
+        new(await TestDatabase.CreateAsync(fixture), ownsDatabase: true, password, allowedHosts);
 
     /// <summary>A second start of the site on the same database, as after an update.</summary>
     public BackofficeSite StartAgain() => new(_database, ownsDatabase: false, Password);

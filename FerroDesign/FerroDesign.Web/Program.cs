@@ -36,6 +36,7 @@ builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 
 var app = builder.Build();
+app.CheckAllowedHosts();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

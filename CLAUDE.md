@@ -64,7 +64,7 @@ The site will run in a Linux container, so **every setting must work as an envir
 | `Email__From` | sender address |
 | `Backoffice__Email`, `Backoffice__Password` | the backoffice user, created at the first start. Later changes here do nothing: the password is changed in the backoffice, or reset by email |
 | `Media__Path` | folder for uploaded photos, e.g. `/media`; without it photos cannot be uploaded |
-| `AllowedHosts` | the site's domains, separated by `;`, so that password reset links always point to the real site |
+| `AllowedHosts` | the site's domains, separated by `;`, so that password reset links always point to the real site; if it is missing, the site logs an error at startup |
 | `ASPNETCORE_FORWARDEDHEADERS_ENABLED` | `true` behind an HTTPS reverse proxy, otherwise language links come out as `http://` |
 
 - The container listens on port 8080. Checked with the `aspnet:11.0` image; images without ICU (Alpine, chiseled) need checking first, as Greek formatting depends on it.
@@ -104,7 +104,7 @@ Greek is the default at `/`; English lives under `/en`. **Only the URL decides t
 ## Two kinds of translated text
 
 - **UI text**: `@L["English text"]` in views. The English text is the key, and the Greek goes in `Resources/SharedResource.el.resx`. Changing the English wording means changing the resx key too; a missing key silently shows English on Greek pages. Data annotation error messages use the same resource.
-- **Catalog text**: `Text(El, En)` records holding both languages, which render in the request's language. `Text.Key` is a slug of the *English* text and is used in URLs and form values, so editing English catalog names changes URLs. Product slugs come from the English name in the same way.
+- **Catalog text**: `Text(El, En)` records holding both languages, which render in the request's language. Addresses do not follow later changes of the English name (see `Slug` and `Key` under Backoffice). `Text.Key`, a slug of the English text, is only used by the sample catalog.
 
 ## Catalog
 
@@ -127,5 +127,5 @@ A product with `PriceMax` set is "configurable" and shows "from €x" on cards a
 - The home page hero, featured products, contact details, hours and social links are still fixed in code. Editing them in the backoffice is step 3 of `docs/superpowers/specs/2026-12-24-backoffice-design.md`.
 - The contact form validates and redirects but does not call `IEmailSender`.
 - There is no cart: orders are taken by phone or email. The product page has a call button and an "Order by email" link that fills in the product and chosen options. Phone and email live in `Contact.cs` (placeholders).
-- Search and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; the home hero is a stock photo from Unsplash (credited in `Index.cshtml`); every other product, category and page photo is a text placeholder.
+- Search and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; the home hero is a stock photo from Unsplash (credited in `Index.cshtml`); the other products and page photos are text placeholders. A category without its own photo shows its first product's.
 - jQuery validation files exist, but no page includes `_ValidationScriptsPartial`, so validation is server-side only.
