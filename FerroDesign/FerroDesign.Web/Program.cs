@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Health checks, logs and tracing; the connection string comes from the AppHost or the server's settings.
 builder.AddServiceDefaults();
+// EF Core's own retries are off: DatabaseStartup does the waiting.
 builder.AddNpgsqlDbContext<SiteDbContext>("ferrodb", settings => settings.DisableRetry = true);
 
 // Add services to the container.
@@ -17,11 +18,10 @@ builder.Services.AddRazorPages(options => options.Conventions.Add(new CultureRou
         options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
-// Sample data for now; the catalog does not use the PostgreSQL connection yet.
-var catalog = new CatalogStore();
-catalog.Replace(InMemoryCatalog.CreateSample());
-builder.Services.AddSingleton(catalog);
-builder.Services.AddSingleton<ICatalog>(catalog);
+// Pages read the catalog from memory; DatabaseStartup fills it before the first request.
+builder.Services.AddSingleton<CatalogStore>();
+builder.Services.AddSingleton<ICatalog>(services => services.GetRequiredService<CatalogStore>());
+builder.Services.AddHostedService<DatabaseStartup>();
 
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
