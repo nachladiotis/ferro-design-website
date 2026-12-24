@@ -22,6 +22,7 @@ public static class BackofficeSetup
             })
             .AddEntityFrameworkStores<SiteDbContext>()
             .AddSignInManager()
+            .AddErrorDescriber<GreekIdentityErrors>()
             .AddDefaultTokenProviders();
 
         builder.Services.ConfigureApplicationCookie(options =>

@@ -19,6 +19,8 @@ builder.Services.AddRazorPages(options =>
         options.Conventions.Add(new CultureRouteConvention());
         options.Conventions.AuthorizeFolder("/Backoffice");
         options.Conventions.AllowAnonymousToPage("/Backoffice/Login");
+        options.Conventions.AllowAnonymousToPage("/Backoffice/ForgotPassword");
+        options.Conventions.AllowAnonymousToPage("/Backoffice/ResetPassword");
     })
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));

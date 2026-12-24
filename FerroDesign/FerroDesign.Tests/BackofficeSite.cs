@@ -70,12 +70,15 @@ public sealed partial class BackofficeSite : IAsyncDisposable
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
     }
 
-    public Task<HttpResponseMessage> SignInAsync(string password, string query = "") =>
-        PostAsync("/backoffice/login" + query, ("Email", Email), ("Password", password));
+    /// <param name="client">Another browser than <see cref="Client"/>, from <see cref="NewClient"/>.</param>
+    public Task<HttpResponseMessage> SignInAsync(string password, string query = "", HttpClient? client = null) =>
+        SendAsync(client ?? Client, "/backoffice/login" + query, "/backoffice/login" + query, [("Email", Email), ("Password", password)]);
 
-    public async Task<string> GetAsync(string url)
+    public Task<string> GetAsync(string url) => GetAsync(Client, url);
+
+    private static async Task<string> GetAsync(HttpClient client, string url)
     {
-        using var response = await Client.GetAsync(url, Cancel);
+        using var response = await client.GetAsync(url, Cancel);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return await ReadAsync(response);
     }
@@ -91,14 +94,20 @@ public sealed partial class BackofficeSite : IAsyncDisposable
         PostFromAsync(url, url, fields);
 
     /// <summary>Posts to an address that has no page of its own, with the token of the page that holds the form.</summary>
-    public async Task<HttpResponseMessage> PostFromAsync(string page, string url, params (string Name, string Value)[] fields)
+    public Task<HttpResponseMessage> PostFromAsync(string page, string url, params (string Name, string Value)[] fields) =>
+        SendAsync(Client, page, url, fields);
+
+    private static async Task<HttpResponseMessage> SendAsync(HttpClient client, string page, string url, (string Name, string Value)[] fields)
     {
         var form = fields.Select(f => KeyValuePair.Create(f.Name, f.Value))
-            .Append(KeyValuePair.Create("__RequestVerificationToken", await TokenAsync(page)));
-        return await Client.PostAsync(url, new FormUrlEncodedContent(form), Cancel);
+            .Append(KeyValuePair.Create("__RequestVerificationToken", await TokenAsync(client, page)));
+        return await client.PostAsync(url, new FormUrlEncodedContent(form), Cancel);
     }
 
-    public async Task<string> TokenAsync(string page) => Token().Match(await GetAsync(page)).Groups[1].Value;
+    public Task<string> TokenAsync(string page) => TokenAsync(Client, page);
+
+    private static async Task<string> TokenAsync(HttpClient client, string page) =>
+        Token().Match(await GetAsync(client, page)).Groups[1].Value;
 
     /// <summary>The page's text with HTML codes such as &amp;#x3A9; turned back into letters.</summary>
     public static async Task<string> ReadAsync(HttpResponseMessage response) =>

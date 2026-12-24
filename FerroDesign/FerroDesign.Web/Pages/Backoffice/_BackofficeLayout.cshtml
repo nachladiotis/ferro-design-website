@@ -32,11 +32,16 @@
             </nav>
             <div class="bo-header__account">
                 <a asp-page="/Index" target="_blank" rel="noopener">Άνοιγμα site</a>
+                <a asp-page="/Backoffice/ChangePassword">Αλλαγή κωδικού</a>
                 <form method="post" asp-page="/Backoffice/Logout"><button type="submit">Αποσύνδεση</button></form>
             </div>
         }
     </header>
     <main id="main" class="bo-main">
+        @if (TempData["Message"] is string message)
+        {
+            <p class="bo-message" role="status">@message</p>
+        }
         @RenderBody()
     </main>
 </body>
