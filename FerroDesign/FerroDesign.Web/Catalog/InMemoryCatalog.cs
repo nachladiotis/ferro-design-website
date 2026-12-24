@@ -92,7 +92,7 @@ public static partial class InMemoryCatalog
             new(T("Μπρούντζος", "Bronze"), "#8C6B40"),
         ], selected);
         OptionGroup Sizes(string selected, params string[] sizes) =>
-            new(T("Μέγεθος", "Size"), sizes.Select(s => new OptionChoice(T(s, s))).ToList(), Slugify(selected));
+            new(OptionGroup.SizeName, sizes.Select(s => new OptionChoice(T(s, s))).ToList(), Slugify(selected));
 
         // Workshop pieces with real photos. Prices are placeholders until the workshop sets them.
         const string tables = "tables";

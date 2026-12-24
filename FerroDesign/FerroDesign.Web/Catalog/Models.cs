@@ -24,6 +24,9 @@ public sealed record Category(
 /// <param name="Selected">Key of the choice selected by default.</param>
 public sealed record OptionGroup(Text Name, IReadOnlyList<OptionChoice> Choices, string Selected)
 {
+    /// <summary>Name of the group that holds a product's sizes.</summary>
+    public static readonly Text SizeName = new("Μέγεθος", "Size");
+
     public OptionChoice SelectedChoice => Choices.FirstOrDefault(c => c.Name.Key == Selected) ?? Choices[0];
 }
 
