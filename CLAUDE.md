@@ -20,13 +20,30 @@ dotnet test FerroDesign/FerroDesign.slnx --filter "FullyQualifiedName~PageTests"
 
 There is no lint configuration.
 
+Database changes: edit `Data/Entities.cs` or `Data/SiteDbContext.cs`, then add a migration and read it before committing. Never edit a migration that has been applied. Run `dotnet tool restore` once first.
+
+```powershell
+dotnet ef migrations add <Name> --project FerroDesign/FerroDesign.Web --startup-project FerroDesign/FerroDesign.Web --context SiteDbContext --output-dir Data/Migrations
+```
+
+If the site is running and locks its files, add `--configuration Release`.
+
 ## Local environment (Aspire)
 
 `FerroDesign.AppHost/AppHost.cs` starts the site, PostgreSQL (database `ferrodb`) with pgAdmin, and Mailpit, and passes their addresses to the site as settings. Open pgAdmin and the Mailpit inbox from the Aspire dashboard. `FerroDesign.ServiceDefaults` adds health checks (`/health`, `/alive`, Development only), logs and tracing.
 
 - Aspire 17 uses `AddDotnetProject(name, csprojPath)`; examples with `AddProject<Projects.X>` or an AppHost SDK are for older versions.
 - Database data is kept in the `ferro-postgres-data` volume. Tests start the AppHost with `UseVolumes=false` so they never touch it.
-- The site must keep working without a database: pages load, only `/health` fails.
+- `DatabaseStartup` runs before the site accepts requests: it applies migrations, copies in the starting catalog once, and loads the catalog into memory. Because of this **the site must run as a single container**.
+- What happens without a database:
+
+| | No connection string | Database unreachable | Any other database error |
+|---|---|---|---|
+| Development | Sample catalog | Sample catalog, `/health` fails | Startup fails |
+| Production | Startup fails | Retries for `Database__StartupTimeoutSeconds`, then startup fails | Startup fails |
+
+- If the database goes down later, pages keep working from memory.
+- Database tests use `TestDatabase`, which gives each test its own database on the AppHost's server.
 - Tests use `WebApplicationFactory<SharedResource>`, because `Program` exists in both the site and the AppHost.
 
 ## Email
@@ -40,6 +57,7 @@ The site will run in a Linux container, so **every setting must work as an envir
 | Variable | Value |
 |---|---|
 | `ConnectionStrings__ferrodb` | `Host=...;Username=...;Password=...;Database=ferrodb` |
+| `Database__StartupTimeoutSeconds` | how long to wait for the database at startup; optional, 60 by default |
 | `Email__Host` | `smtp.gmail.com` (`Email__Port` and `Email__UseStartTls` already default to 587 and true) |
 | `Email__UserName`, `Email__Password` | Gmail account and its Google app password |
 | `Email__From` | sender address |
@@ -69,7 +87,9 @@ Greek is the default at `/`; English lives under `/en`. **Only the URL decides t
 
 ## Catalog
 
-Pages, the layout menu and the 404 page read data only through `ICatalog`. `InMemoryCatalog` is sample data, registered as a singleton, to be replaced by a PostgreSQL implementation. The interface is synchronous, so moving to async database calls will need small page changes. `Featured()` picks products by hardcoded codes.
+Pages, the layout menu and the 404 page read data only through `ICatalog`, which is synchronous because it always answers from memory. `CatalogStore` implements it and holds a `CatalogSnapshot`, an immutable copy of the whole catalog. After changing the database, load a new snapshot with `CatalogLoader` and pass it to `CatalogStore.Replace`; nothing else refreshes the pages.
+
+`InMemoryCatalog` is the sample catalog. It stands in for the database in development, and `StartingData` copies it into a new database once. **Editing it does not change a database that already has data.** `Featured()` picks products by hardcoded codes and skips missing ones.
 
 Product photos live in `wwwroot/images/products/<code>/<n>-600.jpg` and `-1200.jpg` (3:4 portrait, 450 and 900 px wide, metadata stripped); `Add(..., photos: n)` in the seed sets how many. Products without photos fall back to text placeholders.
 
@@ -83,7 +103,7 @@ A product with `PriceMax` set is "configurable" and shows "from €x" on cards a
 
 ## Not wired up yet
 
-- The PostgreSQL connection is registered, but nothing uses it except the health check.
+- The catalog is in PostgreSQL, but there is no screen to edit it yet. The backoffice is designed in `docs/superpowers/specs/2026-12-24-backoffice-design.md`.
 - The contact form validates and redirects but does not call `IEmailSender`.
 - There is no cart: orders are taken by phone or email. The product page has a call button and an "Order by email" link that fills in the product and chosen options. Phone and email live in `Contact.cs` (placeholders).
 - Search and social links are `#` placeholders. Only the seven workshop products (codes FD-S050/S051, FD-C100/C110, FD-LZ/LCB/LS) have real photos and their prices are placeholders; the home hero is a stock photo from Unsplash (credited in `Index.cshtml`); every other product, category and page photo is a text placeholder.

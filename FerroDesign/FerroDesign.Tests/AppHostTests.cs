@@ -2,6 +2,8 @@ using System.Net;
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
+using FerroDesign.Web.Data;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -22,6 +24,9 @@ public class AppHostTests(AppHostFixture fixture)
 
         Assert.Equal(HttpStatusCode.OK, health.StatusCode);
         Assert.Equal(HttpStatusCode.OK, home.StatusCode);
+        var connection = await app.GetConnectionStringAsync("ferrodb", cancellationToken);
+        await using var db = new SiteDbContext(new DbContextOptionsBuilder<SiteDbContext>().UseNpgsql(connection).Options);
+        Assert.Equal(52, await db.Products.CountAsync(cancellationToken));
     }
 
     [Fact]
