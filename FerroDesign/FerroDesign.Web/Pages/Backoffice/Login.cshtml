@@ -1,0 +1,23 @@
+@page
+@model FerroDesign.Web.Pages.Backoffice.LoginModel
+@{
+    ViewData["Title"] = "Σύνδεση";
+}
+<div class="bo-narrow">
+    <h1>Σύνδεση</h1>
+    <form method="post" class="bo-form">
+        <div asp-validation-summary="ModelOnly" class="bo-alert" role="alert"></div>
+        <div class="field">
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" type="email" autocomplete="username" autofocus />
+            <span class="field__error" asp-validation-for="Email"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Password">Κωδικός</label>
+            <input asp-for="Password" type="password" autocomplete="current-password" />
+            <span class="field__error" asp-validation-for="Password"></span>
+        </div>
+        <label class="bo-check"><input asp-for="RememberMe" /> Να με θυμάσαι για 14 ημέρες</label>
+        <button type="submit" class="button button--primary">Σύνδεση</button>
+    </form>
+</div>

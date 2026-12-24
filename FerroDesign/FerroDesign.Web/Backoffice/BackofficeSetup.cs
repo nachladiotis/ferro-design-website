@@ -1,0 +1,50 @@
+using FerroDesign.Web.Data;
+using Microsoft.AspNetCore.Identity;
+
+namespace FerroDesign.Web.Backoffice;
+
+public static class BackofficeSetup
+{
+    private static readonly TimeSpan RememberedFor = TimeSpan.FromDays(14);
+    private static readonly TimeSpan SessionWithoutActivity = TimeSpan.FromHours(8);
+
+    /// <summary>Sign-in for the backoffice: ASP.NET Core Identity with one user, no roles and our own pages.</summary>
+    public static void AddBackoffice(this WebApplicationBuilder builder)
+    {
+        builder.Services.Configure<BackofficeOptions>(builder.Configuration.GetSection("Backoffice"));
+        builder.Services.AddSingleton<DatabaseState>();
+
+        builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+        builder.Services.AddIdentityCore<IdentityUser>(options =>
+            {
+                options.Password.RequiredLength = 10;
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddEntityFrameworkStores<SiteDbContext>()
+            .AddSignInManager()
+            .AddDefaultTokenProviders();
+
+        builder.Services.ConfigureApplicationCookie(options =>
+        {
+            options.LoginPath = "/backoffice/login";
+            options.Cookie.Name = "ferro-backoffice";
+            // Public pages never receive the cookie, so they never need the database to check it.
+            options.Cookie.Path = "/backoffice";
+            options.Cookie.SameSite = SameSiteMode.Lax;
+            options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+                ? CookieSecurePolicy.SameAsRequest
+                : CookieSecurePolicy.Always;
+            options.ExpireTimeSpan = RememberedFor;
+            options.SlidingExpiration = true;
+            options.Events.OnSigningIn = context =>
+            {
+                if (!context.Properties.IsPersistent)
+                {
+                    context.Properties.ExpiresUtc = DateTimeOffset.UtcNow + SessionWithoutActivity;
+                }
+
+                return Task.CompletedTask;
+            };
+        });
+    }
+}

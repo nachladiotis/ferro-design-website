@@ -1,4 +1,5 @@
 using FerroDesign.Web;
+using FerroDesign.Web.Backoffice;
 using FerroDesign.Web.Catalog;
 using FerroDesign.Web.Data;
 using FerroDesign.Web.Email;
@@ -13,7 +14,12 @@ builder.AddNpgsqlDbContext<SiteDbContext>("ferrodb", settings => settings.Disabl
 
 // Add services to the container.
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
-builder.Services.AddRazorPages(options => options.Conventions.Add(new CultureRouteConvention()))
+builder.Services.AddRazorPages(options =>
+    {
+        options.Conventions.Add(new CultureRouteConvention());
+        options.Conventions.AuthorizeFolder("/Backoffice");
+        options.Conventions.AllowAnonymousToPage("/Backoffice/Login");
+    })
     .AddDataAnnotationsLocalization(options =>
         options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -22,6 +28,7 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddSingleton<CatalogStore>();
 builder.Services.AddSingleton<ICatalog>(services => services.GetRequiredService<CatalogStore>());
 builder.Services.AddHostedService<DatabaseStartup>();
+builder.AddBackoffice();
 
 builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
@@ -44,6 +51,9 @@ app.UseHttpsRedirection();
 
 app.UseRouting();
 
+// Before sign-in, which already needs the database.
+app.UseMiddleware<BackofficeAvailability>();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

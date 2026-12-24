@@ -27,6 +27,7 @@ public class AppHostTests(AppHostFixture fixture)
         var connection = await app.GetConnectionStringAsync("ferrodb", cancellationToken);
         await using var db = new SiteDbContext(new DbContextOptionsBuilder<SiteDbContext>().UseNpgsql(connection).Options);
         Assert.Equal(52, await db.Products.CountAsync(cancellationToken));
+        Assert.Equal("admin@ferrodesign.test", (await db.Users.SingleAsync(cancellationToken)).Email);
     }
 
     [Fact]
@@ -54,7 +55,7 @@ public class AppHostTests(AppHostFixture fixture)
     public async Task Database_volume_follows_the_setting(bool useVolumes, int expected)
     {
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.FerroDesign_AppHost>(
-            [$"UseVolumes={useVolumes}"], TestContext.Current.CancellationToken);
+            [$"UseVolumes={useVolumes}", AppHostFixture.BackofficePassword], TestContext.Current.CancellationToken);
         await using var _ = builder;
 
         var postgres = Assert.Single(builder.Resources, r => r.Name == "postgres");

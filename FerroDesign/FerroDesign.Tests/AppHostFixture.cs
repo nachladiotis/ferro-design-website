@@ -15,6 +15,9 @@ public sealed class AppHostFixture : IAsyncDisposable
     // The first run downloads the container images.
     private static readonly TimeSpan StartTimeout = TimeSpan.FromMinutes(5);
 
+    // Given here so that running the tests never writes a made-up password to the developer's user secrets.
+    public const string BackofficePassword = "Parameters:backoffice-password=Test-Passw0rd!";
+
     private readonly Lazy<Task<DistributedApplication>> _app = new(StartAsync);
 
     public Task<DistributedApplication> App => _app.Value;
@@ -23,7 +26,7 @@ public sealed class AppHostFixture : IAsyncDisposable
     {
         using var timeout = new CancellationTokenSource(StartTimeout);
         var builder = await DistributedApplicationTestingBuilder
-            .CreateAsync<Projects.FerroDesign_AppHost>(["UseVolumes=false"], timeout.Token);
+            .CreateAsync<Projects.FerroDesign_AppHost>(["UseVolumes=false", BackofficePassword], timeout.Token);
         var app = await builder.BuildAsync(timeout.Token);
         try
         {

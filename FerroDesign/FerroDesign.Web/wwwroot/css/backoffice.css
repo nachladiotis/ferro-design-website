@@ -1,0 +1,32 @@
+/* Backoffice screens. Loaded after site.css, whose tokens, buttons and fields it reuses. */
+.bo { background: var(--color-bg-stone); }
+.bo h1 { font-size: 32px; line-height: 40px; letter-spacing: -0.01em; }
+
+.bo-header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-32);
+    padding: var(--space-16) var(--layout-margin);
+    background: var(--color-bg-primary); border-bottom: 1px solid var(--color-border);
+}
+.bo-nav { display: flex; flex-wrap: wrap; gap: 0 var(--space-24); order: 3; width: 100%; }
+.bo-nav a { padding: var(--space-8) 0; font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; }
+.bo-nav a:hover { color: var(--color-accent-wood); }
+.bo-nav a[aria-current] { border-color: var(--color-accent-wood); }
+.bo-header__account { display: flex; align-items: center; gap: var(--space-24); margin-left: auto; font-size: 13px; line-height: 20px; }
+.bo-header__account a, .bo-header__account button {
+    padding: var(--space-8) 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;
+}
+.bo-header__account a:hover, .bo-header__account button:hover { color: var(--color-accent-wood); }
+@media (min-width: 1024px) {
+    .bo-nav { order: 0; width: auto; }
+}
+
+.bo-main { max-width: calc(var(--layout-max) + 2 * var(--layout-margin)); margin: 0 auto; padding: var(--space-32) var(--layout-margin) var(--space-96); }
+.bo-narrow { display: flex; flex-direction: column; gap: var(--space-32); max-width: 440px; margin: var(--space-32) auto; }
+main.bo-narrow { padding: 0 var(--layout-margin); }
+
+.bo-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-24); }
+.bo-check { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 40px; cursor: pointer; }
+.bo-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-bg-inverse); }
+
+.bo-alert { width: 100%; padding: var(--space-16); background: var(--color-bg-primary); border-left: 2px solid #a3261c; }
+.bo-alert.validation-summary-valid { display: none; }

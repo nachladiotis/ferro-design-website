@@ -1,0 +1,43 @@
+@{
+    var signedIn = User.Identity?.IsAuthenticated is true;
+    var page = ViewContext.RouteData.Values["page"] as string ?? "";
+    string? Current(string folder) => page.StartsWith(folder, StringComparison.Ordinal) ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] – Διαχείριση Ferro Design</title>
+    <link rel="icon" href="~/favicon.ico" sizes="32x32 48x48" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/backoffice.css" asp-append-version="true" />
+</head>
+<body class="bo">
+    <a class="skip-link" href="#main">Μετάβαση στο περιεχόμενο</a>
+    <header class="bo-header">
+        <a class="logo" asp-page="/Backoffice/Index" aria-label="Διαχείριση Ferro Design">
+            <span class="logo__mark" aria-hidden="true"></span>
+            <span class="logo__name">Ferro Design</span>
+        </a>
+        @if (signedIn)
+        {
+            <nav class="bo-nav" aria-label="Διαχείριση">
+                <a asp-page="/Backoffice/Products/Index" aria-current="@Current("/Backoffice/Products/")">Προϊόντα</a>
+            </nav>
+            <div class="bo-header__account">
+                <a asp-page="/Index" target="_blank" rel="noopener">Άνοιγμα site</a>
+                <form method="post" asp-page="/Backoffice/Logout"><button type="submit">Αποσύνδεση</button></form>
+            </div>
+        }
+    </header>
+    <main id="main" class="bo-main">
+        @RenderBody()
+    </main>
+</body>
+</html>

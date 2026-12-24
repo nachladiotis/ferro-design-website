@@ -1,8 +1,11 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace FerroDesign.Web.Data;
 
-public sealed class SiteDbContext(DbContextOptions<SiteDbContext> options) : DbContext(options)
+/// <summary>The catalog, and the backoffice's user. Users only: there are no roles.</summary>
+public sealed class SiteDbContext(DbContextOptions<SiteDbContext> options) : IdentityUserContext<IdentityUser>(options)
 {
     public DbSet<CategoryEntity> Categories => Set<CategoryEntity>();
     public DbSet<CategoryTypeEntity> CategoryTypes => Set<CategoryTypeEntity>();
@@ -17,6 +20,8 @@ public sealed class SiteDbContext(DbContextOptions<SiteDbContext> options) : DbC
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<CategoryEntity>(category =>
         {
             category.HasIndex(c => c.Slug).IsUnique();

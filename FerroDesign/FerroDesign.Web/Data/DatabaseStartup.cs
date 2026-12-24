@@ -1,5 +1,8 @@
+using FerroDesign.Web.Backoffice;
 using FerroDesign.Web.Catalog;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 
 namespace FerroDesign.Web.Data;
 
@@ -14,6 +17,7 @@ namespace FerroDesign.Web.Data;
 public sealed class DatabaseStartup(
     IServiceScopeFactory scopes,
     CatalogStore catalog,
+    DatabaseState database,
     IConfiguration configuration,
     IHostEnvironment environment,
     ILogger<DatabaseStartup> logger) : IHostedService
@@ -62,6 +66,11 @@ public sealed class DatabaseStartup(
         var db = scope.ServiceProvider.GetRequiredService<SiteDbContext>();
         await db.Database.MigrateAsync(cancellationToken);
         await StartingData.AddCatalogAsync(db, InMemoryCatalog.CreateSample(), cancellationToken);
+        await BackofficeUser.EnsureCreatedAsync(
+            scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>(),
+            scope.ServiceProvider.GetRequiredService<IOptions<BackofficeOptions>>().Value,
+            logger);
         catalog.Replace(await CatalogLoader.LoadAsync(db, cancellationToken));
+        database.IsReady = true;
     }
 }

@@ -4,12 +4,17 @@ namespace FerroDesign.Web.Localization;
 
 /// <summary>
 /// Gives every page a second route under "/en", e.g. "/category/{slug}" and "/en/category/{slug}".
-/// The Greek route has no prefix.
+/// The Greek route has no prefix. The backoffice is in Greek only, so its pages are left out.
 /// </summary>
 public sealed class CultureRouteConvention : IPageRouteModelConvention
 {
     public void Apply(PageRouteModel model)
     {
+        if (model.ViewEnginePath.StartsWith("/Backoffice/", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
         foreach (var selector in model.Selectors.ToList())
         {
             var template = selector.AttributeRouteModel?.Template?.TrimStart('~', '/') ?? "";
