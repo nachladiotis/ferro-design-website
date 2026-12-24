@@ -60,7 +60,6 @@ public class DatabaseTests(AppHostFixture fixture)
         Slug = "tables",
         Name = new Text("Τραπέζια", "Tables"),
         Intro = new Text("", ""),
-        PhotoNote = new Text("", ""),
         Types = { new CategoryTypeEntity { Key = "side", Name = new Text("Βοηθητικά", "Side") } },
     };
 

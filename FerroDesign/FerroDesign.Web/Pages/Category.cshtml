@@ -17,10 +17,10 @@
     <p class="muted page-intro__lead">@Model.Category.Intro</p>
     <ul class="chips" aria-label="@L["Filter by type"]">
         <li><a class="chip @(Model.Type is null ? "is-selected" : "")" asp-page="/Category" asp-all-route-data="Model.With(clearType: true)">@L["All"]</a></li>
-        @foreach (var sub in Model.Category.Subcategories)
+        @foreach (var sub in Model.Category.Types)
         {
             var selected = sub.Key == Model.Type;
-            <li><a class="chip @(selected ? "is-selected" : "")" asp-page="/Category" asp-all-route-data="Model.With(type: sub.Key)" aria-current="@(selected ? "true" : null)">@sub</a></li>
+            <li><a class="chip @(selected ? "is-selected" : "")" asp-page="/Category" asp-all-route-data="Model.With(type: sub.Key)" aria-current="@(selected ? "true" : null)">@sub.Name</a></li>
         }
     </ul>
 </div>

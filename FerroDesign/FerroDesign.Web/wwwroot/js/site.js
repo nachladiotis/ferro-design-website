@@ -23,12 +23,24 @@
         setExpanded(false);
     });
 
-    // Desktop: hovering a category shows its photo on the right.
+    // Desktop: hovering a category shows its photo on the right, or its name when it has none.
     const image = menu.querySelector("[data-menu-preview-image]");
     const caption = menu.querySelector("[data-menu-preview-caption]");
+    const showPreview = (item) => {
+        const { photo, name } = item.dataset;
+        const preview = document.createElement(photo ? "img" : "div");
+        preview.className = photo ? "photo" : "placeholder";
+        if (photo) {
+            preview.alt = "";
+            preview.src = photo;
+        } else {
+            preview.textContent = name;
+        }
+        image.replaceChildren(preview);
+    };
     menu.querySelectorAll(".menu__item").forEach((item) => {
         const show = () => {
-            if (image) image.textContent = item.dataset.photo;
+            if (image) showPreview(item);
             if (caption) caption.textContent = item.dataset.caption;
         };
         item.addEventListener("mouseenter", show);

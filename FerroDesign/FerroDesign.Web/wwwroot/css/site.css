@@ -234,7 +234,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
     .menu__name { font-size: 48px; line-height: 56px; }
     .menu__preview { display: flex; flex-direction: column; gap: var(--space-16); }
     .menu__preview figcaption { font-size: 13px; color: var(--color-text-secondary); }
-    .menu__preview-image { aspect-ratio: 440 / 520; }
+    .menu__preview-image { aspect-ratio: 440 / 520; overflow: hidden; }
+    .menu__preview-image > * { width: 100%; height: 100%; }
     .menu__secondary { flex-direction: row; align-items: center; gap: var(--space-48); }
     .menu__hours { margin-left: auto; }
 }
@@ -295,19 +296,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Home: categories */
 .category-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-32) var(--gutter); }
 .category-card { display: flex; flex-direction: column; gap: var(--space-4); text-decoration: none; }
-.category-card .placeholder { aspect-ratio: 1 / 1.15; margin-bottom: var(--space-16); }
+.category-card__media { aspect-ratio: 1 / 1.15; margin-bottom: var(--space-16); overflow: hidden; }
+.category-card__media > * { width: 100%; height: 100%; }
 .category-card__name { font-size: 18px; line-height: 26px; font-weight: 500; }
 .category-card__count { font-size: 13px; line-height: 20px; color: var(--color-text-secondary); }
 .category-card:hover .category-card__name { color: var(--color-accent-wood); }
-.category-card:last-child { grid-column: 1 / -1; }
-.category-card:last-child .placeholder { aspect-ratio: 16 / 9; }
+/* An odd last card fills its row. */
+.category-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.category-card:last-child:nth-child(odd) .category-card__media { aspect-ratio: 16 / 9; }
 @media (min-width: 1024px) {
     .category-grid { grid-template-columns: repeat(12, 1fr); gap: var(--space-48) var(--gutter); }
-    .category-card { grid-column: span 3; }
-    .category-card:nth-child(-n+3) { grid-column: span 4; }
-    .category-card:last-child { grid-column: span 3; }
-    .category-card .placeholder, .category-card:last-child .placeholder { aspect-ratio: 302 / 280; }
-    .category-card:nth-child(-n+3) .placeholder { aspect-ratio: 410 / 360; }
+    /* Rows of three; one or two categories get half a row each, four share one row, and seven split 3 + 4. */
+    .category-card, .category-card:last-child:nth-child(odd) { grid-column: span 4; }
+    .category-card__media, .category-card:last-child:nth-child(odd) .category-card__media { aspect-ratio: 410 / 360; }
+    .category-card:first-child:nth-last-child(-n+2), .category-card:first-child:nth-last-child(2) ~ .category-card { grid-column: span 6; }
+    .category-card:first-child:nth-last-child(4), .category-card:first-child:nth-last-child(4) ~ .category-card,
+    .category-card:first-child:nth-last-child(7) ~ .category-card:nth-child(n+4) { grid-column: span 3; }
+    .category-card:first-child:nth-last-child(4) .category-card__media, .category-card:first-child:nth-last-child(4) ~ .category-card .category-card__media,
+    .category-card:first-child:nth-last-child(7) ~ .category-card:nth-child(n+4) .category-card__media { aspect-ratio: 302 / 280; }
     .category-card__name { font-size: 22px; line-height: 30px; }
 }
 
@@ -338,6 +344,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .product-card__media .placeholder, .product-card__media .photo { position: absolute; inset: 0; }
 .product-card__second { opacity: 0; transition: opacity 0.2s; }
 .product-card:hover .product-card__second, .product-card:focus-visible .product-card__second { opacity: 1; }
+.sold-out {
+    align-self: flex-start; padding: var(--space-4) var(--space-8);
+    background: var(--color-bg-inverse); color: var(--color-text-inverse); font-size: 13px; line-height: 20px; font-weight: 600;
+}
+.product-card__badge { position: absolute; top: var(--space-16); left: var(--space-16); }
 .product-card__text { display: flex; flex-direction: column; gap: var(--space-4); }
 .product-card__code, .product-card__summary { font-size: 13px; line-height: 20px; color: var(--color-text-secondary); }
 .product-card__title { font-weight: 600; }

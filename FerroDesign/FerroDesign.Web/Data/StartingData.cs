@@ -3,7 +3,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FerroDesign.Web.Data;
 
-/// <summary>Fills a new database with the catalog the site had before it used one.</summary>
+/// <summary>
+/// Fills a new database with the catalog the site had before it used one. Products without photos start
+/// hidden, because visitors never see unfinished products.
+/// </summary>
 public static class StartingData
 {
     private const string CatalogRecord = "catalog";
@@ -52,11 +55,11 @@ public static class StartingData
             Slug = category.Slug,
             Name = category.Name,
             Intro = category.Intro,
-            PhotoNote = category.PhotoNote,
+            IsVisible = true,
             Position = position,
         };
-        entity.Types.AddRange(category.Subcategories
-            .Select((type, index) => new CategoryTypeEntity { Key = type.Key, Name = type, Position = index }));
+        entity.Types.AddRange(category.Types
+            .Select((type, index) => new CategoryTypeEntity { Key = type.Key, Name = type.Name, Position = index }));
         entity.Products.AddRange(source.ProductsIn(category.Slug, subcategory: null, ProductSort.Popular)
             .Select((product, index) => ToEntity(product, index, entity.Types, groups)));
         return entity;
@@ -75,7 +78,8 @@ public static class StartingData
             PriceMax = product.PriceMax,
             Type = types.Single(t => t.Key == product.Subcategory),
             Position = position,
-            AddedOn = product.AddedOn,
+            Status = product.Photos.Count > 0 ? ProductStatus.Visible : ProductStatus.Hidden,
+            AddedOn = product.Photos.Count > 0 ? product.AddedOn : null,
         };
         entity.Photos.AddRange(product.Photos
             .Select((photo, index) => new ProductPhotoEntity { Path = photo.Path, Position = index }));

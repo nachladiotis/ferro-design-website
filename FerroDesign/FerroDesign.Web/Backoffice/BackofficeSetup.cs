@@ -13,6 +13,7 @@ public static class BackofficeSetup
     {
         builder.Services.Configure<BackofficeOptions>(builder.Configuration.GetSection("Backoffice"));
         builder.Services.AddSingleton<DatabaseState>();
+        builder.Services.AddSingleton<CatalogPublisher>();
 
         builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
         builder.Services.AddIdentityCore<IdentityUser>(options =>

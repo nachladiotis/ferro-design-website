@@ -7,49 +7,47 @@ public static partial class InMemoryCatalog
 {
     public static CatalogSnapshot CreateSample()
     {
+        var products = Seed();
         List<Category> categories =
         [
             new("tables", T("Τραπέζια", "Tables"),
                 T("Τραπέζια φαγητού, σαλονιού, βοηθητικά και γραφεία, σε συγκολλημένους μεταλλικούς σκελετούς με επιφάνεια από μασίφ ξύλο, πέτρα ή γυαλί.",
                   "Dining, coffee and side tables and desks, built on welded steel frames with solid wood, stone or glass tops."),
-                T("Τραπέζι από καρυδιά σε φωτεινό χώρο", "Walnut dining table in a bright room"),
-                [T("Φαγητού", "Dining"), T("Σαλονιού", "Coffee"), T("Βοηθητικά", "Side"), T("Γραφεία", "Desks")]),
+                [Type("Φαγητού", "Dining"), Type("Σαλονιού", "Coffee"), Type("Βοηθητικά", "Side"), Type("Γραφεία", "Desks")]),
             new("chairs-and-stools", T("Καρέκλες και σκαμπό", "Chairs and stools"),
                 T("Καρέκλες και σκαμπό με μεταλλικό σκελετό και κάθισμα από μασίφ δρυ ή καρυδιά.",
                   "Chairs and stools with steel frames and solid oak or walnut seats."),
-                T("Σκαμπό μπαρ σε πάγκο κουζίνας", "Bar stools at a kitchen counter"),
-                [T("Καρέκλες φαγητού", "Dining chairs"), T("Σκαμπό μπαρ", "Bar stools"), T("Πολυθρόνες", "Lounge")]),
+                [Type("Καρέκλες φαγητού", "Dining chairs"), Type("Σκαμπό μπαρ", "Bar stools"), Type("Πολυθρόνες", "Lounge")]),
             new("benches", T("Πάγκοι", "Benches"),
                 T("Πάγκοι για το χολ, το τραπέζι φαγητού και τον κήπο.",
                   "Benches for the hall, the dining table and the garden."),
-                T("Δρύινος πάγκος σε είσοδο", "Oak bench in an entrance hall"),
-                [T("Εσωτερικού χώρου", "Indoor"), T("Εξωτερικού χώρου", "Outdoor")]),
+                [Type("Εσωτερικού χώρου", "Indoor"), Type("Εξωτερικού χώρου", "Outdoor")]),
             new("shelving-and-wall-systems", T("Ράφια και συστήματα τοίχου", "Shelving and wall systems"),
                 T("Ελεύθερα ράφια και συστήματα τοίχου, φτιαγμένα στα μέτρα του τοίχου σας.",
                   "Freestanding shelves and wall systems, made to fit your wall."),
-                T("Ράφι από ατσάλι και δρυ σε λευκό τοίχο", "Steel and oak shelving on a white wall"),
-                [T("Ελεύθερα", "Freestanding"), T("Επιτοίχια", "Wall-mounted"), T("Κουζίνα", "Kitchen")]),
+                [Type("Ελεύθερα", "Freestanding"), Type("Επιτοίχια", "Wall-mounted"), Type("Κουζίνα", "Kitchen")]),
             new("furniture-bases-and-legs", T("Βάσεις και πόδια επίπλων", "Furniture bases and legs"),
                 T("Μεταλλικές βάσεις και πόδια για τις δικές σας επιφάνειες. Σε όποιο ύψος και φινίρισμα θέλετε.",
                   "Steel bases and legs for your own tops. Any height, any finish."),
-                T("Μαύρη βάση Χ κάτω από πέτρινη επιφάνεια", "Black X-base under a stone top"),
-                [T("Βάσεις τραπεζιού", "Table bases"), T("Πόδια", "Legs"), T("Κολόνες", "Pedestals")]),
+                [Type("Βάσεις τραπεζιού", "Table bases"), Type("Πόδια", "Legs"), Type("Κολόνες", "Pedestals")]),
             new("mirrors-and-decor", T("Καθρέφτες και διακόσμηση", "Mirrors and decor"),
                 T("Καθρέφτες, κρεμάστρες και μικρά κομμάτια από ατσάλι και μπρούντζο.",
                   "Mirrors, hooks and small pieces in steel and bronze."),
-                T("Καθρέφτης με καμάρα και μαύρο μεταλλικό πλαίσιο", "Arch mirror with a black steel frame"),
-                [T("Καθρέφτες", "Mirrors"), T("Διακόσμηση", "Decor")]),
+                [Type("Καθρέφτες", "Mirrors"), Type("Διακόσμηση", "Decor")]),
             new("custom-builds", T("Κατασκευές κατά παραγγελία", "Custom builds"),
                 T("Κομμάτια που έχουμε φτιάξει κατά παραγγελία. Πείτε μας τι χρειάζεστε και θα το σχεδιάσουμε και θα σας δώσουμε τιμή.",
                   "Pieces we have made to order. Tell us what you need and we will draw and quote it."),
-                T("Εστιατόριο με τραπέζια κατά παραγγελία", "Restaurant interior with custom tables"),
-                [T("Σπίτια", "Homes"), T("Εστιατόρια", "Restaurants"), T("Γραφεία", "Offices")]),
+                [Type("Σπίτια", "Homes"), Type("Εστιατόρια", "Restaurants"), Type("Γραφεία", "Offices")]),
         ];
 
-        return new CatalogSnapshot(categories, Seed());
+        return new CatalogSnapshot(
+            categories.Select(c => c with { Cover = products.Where(p => p.CategorySlug == c.Slug).SelectMany(p => p.Photos).FirstOrDefault() }).ToList(),
+            products);
     }
 
     private static Text T(string el, string en) => new(el, en);
+
+    private static CategoryType Type(string el, string en) => new(Slugify(en), new Text(el, en));
 
     private static List<Product> Seed()
     {

@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Text.RegularExpressions;
 using FerroDesign.Web;
+using FerroDesign.Web.Backoffice;
 using FerroDesign.Web.Data;
 using FerroDesign.Web.Email;
 using Microsoft.AspNetCore.Hosting;
@@ -63,6 +64,15 @@ public sealed partial class BackofficeSite : IAsyncDisposable
     });
 
     public SiteDbContext CreateContext() => _database.CreateContext();
+
+    /// <summary>Changes the database directly, then shows the result on the site as a saved form would.</summary>
+    public async Task ChangeAsync(Func<SiteDbContext, Task> change)
+    {
+        await using var db = CreateContext();
+        await change(db);
+        await db.SaveChangesAsync(Cancel);
+        await Services.GetRequiredService<CatalogPublisher>().RefreshAsync(Cancel);
+    }
 
     public async Task SignInAsync()
     {

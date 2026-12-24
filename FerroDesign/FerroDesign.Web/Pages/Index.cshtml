@@ -15,23 +15,39 @@
     <div class="hero__content">
         <h1 class="hero__title">@L["Handmade metal and wood furniture"]</h1>
         <p class="hero__lead">@L["Tables, chairs, shelving and bases, welded and finished by hand in our workshop."]</p>
-        <a class="button button--light" href="#categories">@L["Explore the collection"]</a>
+        @if (Model.Categories.Count > 0)
+        {
+            <a class="button button--light" href="#categories">@L["Explore the collection"]</a>
+        }
     </div>
 </section>
 
+@if (Model.Categories.Count > 0)
+{
 <section class="section" id="categories">
     <h2 class="section__title">@L["Shop by category"]</h2>
     <div class="category-grid">
         @foreach (var category in Model.Categories)
         {
             <a class="category-card" asp-page="/Category" asp-route-slug="@category.Slug">
-                <div class="placeholder">@category.PhotoNote</div>
+                <div class="category-card__media">
+                    @if (category.Cover is { } cover)
+                    {
+                        <img class="photo" src="@Url.Content(cover.Small)" srcset="@Url.Content(cover.Small) 450w, @Url.Content(cover.Large) 900w"
+                             sizes="(min-width: 1024px) 33vw, 100vw" width="450" height="600" loading="lazy" alt="" />
+                    }
+                    else
+                    {
+                        <div class="placeholder">@category.Name</div>
+                    }
+                </div>
                 <span class="category-card__name">@category.Name</span>
                 <span class="category-card__count">@L["{0} pieces", Model.CountProducts(category.Slug)]</span>
             </a>
         }
     </div>
 </section>
+}
 
 <section class="story">
     <div class="placeholder story__image">@L["Workshop: hands oiling an oak table top"]</div>
@@ -55,10 +71,15 @@
     </div>
 </section>
 
+@if (Model.Featured.Count > 0)
+{
 <section class="section">
     <div class="section__heading">
         <h2 class="section__title">@L["New from the workshop"]</h2>
-        <a class="text-link" asp-page="/Category" asp-route-slug="tables">@L["See all tables"]</a>
+        @if (Model.Categories.Any(c => c.Slug == "tables"))
+        {
+            <a class="text-link" asp-page="/Category" asp-route-slug="tables">@L["See all tables"]</a>
+        }
     </div>
     <div class="product-grid product-grid--4">
         @foreach (var product in Model.Featured)
@@ -67,6 +88,7 @@
         }
     </div>
 </section>
+}
 
 <div class="section section--flush-top">
     <partial name="_Callout" model="@((L["Made to your measurements"].Value, L["Tell us the size, the wood and the finish. We draw it, weld it and finish it by hand, usually in 4–6 weeks."].Value, L["Request a custom piece"].Value, true))" />

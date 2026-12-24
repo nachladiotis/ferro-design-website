@@ -5,18 +5,29 @@ namespace FerroDesign.Web.Data;
 // The catalog as stored in the database. Pages never see these: CatalogLoader turns them into the
 // records in Catalog/Models.cs. Every Position starts at 0 and decides the display order.
 
+/// <summary>Where a product appears. The numbers are stored in the database.</summary>
+public enum ProductStatus
+{
+    Hidden = 0,
+    Visible = 1,
+    SoldOut = 2,
+}
+
 public sealed class CategoryEntity
 {
     public int Id { get; set; }
 
-    /// <summary>Web address. Fixed, so renaming the category never breaks a link.</summary>
-    public required string Slug { get; set; }
+    /// <summary>Web address. Set when the category is first shown and never changed, so renaming it never breaks a link.</summary>
+    public string? Slug { get; set; }
+
+    /// <summary>Off hides the category and all its products.</summary>
+    public bool IsVisible { get; set; }
 
     public required Text Name { get; set; }
     public required Text Intro { get; set; }
 
-    /// <summary>Text shown in place of a photo.</summary>
-    public required Text PhotoNote { get; set; }
+    /// <summary>See <see cref="Photo.Path"/>. Without one, the first product's cover is shown.</summary>
+    public string? PhotoPath { get; set; }
 
     public int Position { get; set; }
 
@@ -41,11 +52,12 @@ public sealed class ProductEntity
 {
     public int Id { get; set; }
     public int CategoryId { get; set; }
-    public int CategoryTypeId { get; set; }
-    public CategoryTypeEntity Type { get; set; } = null!;
+    public int? CategoryTypeId { get; set; }
+    public CategoryTypeEntity? Type { get; set; }
+    public ProductStatus Status { get; set; }
 
-    /// <summary>Web address. Fixed, so renaming the product never breaks a link.</summary>
-    public required string Slug { get; set; }
+    /// <summary>Web address. Set when the product is first shown and never changed, so renaming it never breaks a link.</summary>
+    public string? Slug { get; set; }
 
     public required string Code { get; set; }
     public required Text Name { get; set; }
@@ -55,14 +67,15 @@ public sealed class ProductEntity
     public required Text Description { get; set; }
 
     /// <summary>Whole euros, like <see cref="PriceMax"/>.</summary>
-    public decimal Price { get; set; }
+    public decimal? Price { get; set; }
 
     public decimal? PriceMax { get; set; }
 
     /// <summary>Position within the category.</summary>
     public int Position { get; set; }
 
-    public DateOnly AddedOn { get; set; }
+    /// <summary>The day the product was first shown.</summary>
+    public DateOnly? AddedOn { get; set; }
 
     public List<ProductPhotoEntity> Photos { get; } = [];
     public List<SpecificationEntity> Specifications { get; } = [];

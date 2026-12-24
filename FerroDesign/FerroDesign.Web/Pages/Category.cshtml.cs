@@ -37,7 +37,7 @@ public class CategoryModel(ICatalog catalog) : PageModel
         }
 
         Category = category;
-        Type = category.Subcategories.FirstOrDefault(s => s.Key.Equals(Type, StringComparison.OrdinalIgnoreCase))?.Key;
+        Type = category.Types.FirstOrDefault(s => s.Key.Equals(Type, StringComparison.OrdinalIgnoreCase))?.Key;
 
         var sort = SortOptions.FirstOrDefault(o => o.Value == Sort);
         if (sort.Value is null)

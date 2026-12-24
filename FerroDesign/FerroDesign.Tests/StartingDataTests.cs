@@ -11,7 +11,7 @@ public class StartingDataTests(AppHostFixture fixture)
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task Catalog_read_from_the_database_equals_the_sample()
+    public async Task Products_with_photos_are_shown_exactly_as_in_the_sample()
     {
         var sample = InMemoryCatalog.CreateSample();
         await using var database = await FilledDatabase(sample);
@@ -19,8 +19,13 @@ public class StartingDataTests(AppHostFixture fixture)
 
         var loaded = await CatalogLoader.LoadAsync(db, Cancel);
 
-        Assert.Equal(Json(sample.Categories), Json(loaded.Categories));
-        Assert.Equal(Json(sample.Products), Json(loaded.Products));
+        var shown = sample.Products.Where(p => p.Photos.Count > 0).ToList();
+        Assert.Equal(7, shown.Count);
+        Assert.Equal(Json(shown), Json(loaded.Products));
+        Assert.Equal(["tables", "furniture-bases-and-legs"], loaded.Categories.Select(c => c.Slug));
+        Assert.Equal(Json(sample.Categories.Where(c => shown.Exists(p => p.CategorySlug == c.Slug)).ToList()), Json(loaded.Categories));
+        Assert.Equal(52, await db.Products.CountAsync(Cancel));
+        Assert.Equal(7, await db.Categories.CountAsync(Cancel));
     }
 
     [Fact]

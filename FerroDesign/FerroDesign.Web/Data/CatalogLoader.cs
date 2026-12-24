@@ -1,9 +1,13 @@
+using FerroDesign.Web.Backoffice;
 using FerroDesign.Web.Catalog;
 using Microsoft.EntityFrameworkCore;
 
 namespace FerroDesign.Web.Data;
 
-/// <summary>Reads the whole catalog from the database into the form the pages use.</summary>
+/// <summary>
+/// Reads the catalog from the database into the form the pages use, leaving out everything visitors must
+/// not see: hidden products, hidden categories, and categories with nothing to show.
+/// </summary>
 public static class CatalogLoader
 {
     public static async Task<CatalogSnapshot> LoadAsync(SiteDbContext db, CancellationToken cancellationToken)
@@ -11,8 +15,9 @@ public static class CatalogLoader
         var categories = await db.Categories
             .AsNoTracking()
             .AsSplitQuery()
+            .Where(c => c.IsVisible && c.Slug != null)
             .Include(c => c.Types)
-            .Include(c => c.Products).ThenInclude(p => p.Type)
+            .Include(c => c.Products.Where(p => p.Status != ProductStatus.Hidden && p.Slug != null && p.CategoryTypeId != null && p.Price != null)).ThenInclude(p => p.Type)
             .Include(c => c.Products).ThenInclude(p => p.Photos)
             .Include(c => c.Products).ThenInclude(p => p.Specifications)
             .Include(c => c.Products).ThenInclude(p => p.Sizes)
@@ -20,34 +25,39 @@ public static class CatalogLoader
             .OrderBy(c => c.Position).ThenBy(c => c.Id)
             .ToListAsync(cancellationToken);
 
+        var shown = categories
+            .Where(c => c.Products.Count > 0 && PublishingRules.Check(c).Count == 0)
+            .Select(c => (Category: c, Products: c.Products.OrderBy(p => p.Position).ThenBy(p => p.Id).Select(p => ToProduct(p, c.Slug!)).ToList()))
+            .ToList();
         return new CatalogSnapshot(
-            categories.Select(ToCategory).ToList(),
-            categories.SelectMany(c => c.Products.OrderBy(p => p.Position).Select(p => ToProduct(p, c.Slug))).ToList());
+            shown.Select(s => ToCategory(s.Category, s.Products)).ToList(),
+            shown.SelectMany(s => s.Products).ToList());
     }
 
-    private static Category ToCategory(CategoryEntity category) => new(
-        category.Slug,
+    private static Category ToCategory(CategoryEntity category, IEnumerable<Product> products) => new(
+        category.Slug!,
         category.Name,
         category.Intro,
-        category.PhotoNote,
-        category.Types.OrderBy(t => t.Position).Select(t => t.Name).ToList());
+        category.Types.OrderBy(t => t.Position).ThenBy(t => t.Id).Select(t => new CategoryType(t.Key, t.Name)).ToList(),
+        category.PhotoPath is { } path ? new Photo(path) : products.SelectMany(p => p.Photos).FirstOrDefault());
 
     private static Product ToProduct(ProductEntity product, string categorySlug) => new()
     {
-        Slug = product.Slug,
+        Slug = product.Slug ?? "",
         Code = product.Code,
         Name = product.Name,
         CategorySlug = categorySlug,
-        Subcategory = product.Type.Key,
+        Subcategory = product.Type?.Key ?? "",
+        IsSoldOut = product.Status == ProductStatus.SoldOut,
         Summary = product.Summary,
-        Price = product.Price,
+        Price = product.Price ?? 0,
         PriceMax = product.PriceMax,
         Description = product.Description is { El: "", En: "" } ? null : product.Description,
         Specifications = product.Specifications.OrderBy(s => s.Position).Select(s => new Specification(s.Label, s.Value)).ToList(),
         Options = [.. MaterialOptions(product), .. SizeOptions(product)],
         Photos = product.Photos.OrderBy(p => p.Position).Select(p => new Photo(p.Path)).ToList(),
         Popularity = product.Position,
-        AddedOn = product.AddedOn,
+        AddedOn = product.AddedOn ?? DateOnly.MinValue,
     };
 
     private static IEnumerable<OptionGroup> MaterialOptions(ProductEntity product) =>

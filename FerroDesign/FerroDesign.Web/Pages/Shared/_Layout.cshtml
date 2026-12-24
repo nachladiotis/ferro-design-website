@@ -68,7 +68,8 @@
                     {
                         <li>
                             <a class="menu__item" asp-page="/Category" asp-route-slug="@category.Slug"
-                               data-photo="@category.PhotoNote" data-caption="@string.Join(", ", category.Subcategories)">
+                               data-photo="@(category.Cover is { } cover ? Url.Content(cover.Small) : null)" data-name="@category.Name"
+                               data-caption="@string.Join(", ", category.Types.Select(t => t.Name))">
                                 <span class="menu__number">@index.ToString("00")</span>
                                 <span class="menu__name">@category.Name</span>
                                 <span class="menu__count">@L["{0} pieces", Catalog.CountProducts(category.Slug)]</span>
@@ -80,8 +81,17 @@
             @if (Catalog.Categories.FirstOrDefault() is { } first)
             {
                 <figure class="menu__preview" aria-hidden="true">
-                    <div class="placeholder menu__preview-image" data-menu-preview-image>@first.PhotoNote</div>
-                    <figcaption data-menu-preview-caption>@string.Join(", ", first.Subcategories)</figcaption>
+                    <div class="menu__preview-image" data-menu-preview-image>
+                        @if (first.Cover is { } firstCover)
+                        {
+                            <img class="photo" src="@Url.Content(firstCover.Small)" loading="lazy" alt="" />
+                        }
+                        else
+                        {
+                            <div class="placeholder">@first.Name</div>
+                        }
+                    </div>
+                    <figcaption data-menu-preview-caption>@string.Join(", ", first.Types.Select(t => t.Name))</figcaption>
                 </figure>
             }
         </div>
@@ -121,15 +131,18 @@
                     <li>@L["Sat 10:00–14:00"]</li>
                 </ul>
             </div>
-            <div>
-                <h2>@L["Shop"]</h2>
-                <ul>
-                    @foreach (var category in Catalog.Categories.Take(4))
-                    {
-                        <li><a asp-page="/Category" asp-route-slug="@category.Slug">@category.Name</a></li>
-                    }
-                </ul>
-            </div>
+            @if (Catalog.Categories.Count > 0)
+            {
+                <div>
+                    <h2>@L["Shop"]</h2>
+                    <ul>
+                        @foreach (var category in Catalog.Categories.Take(4))
+                        {
+                            <li><a asp-page="/Category" asp-route-slug="@category.Slug">@category.Name</a></li>
+                        }
+                    </ul>
+                </div>
+            }
         </div>
         <div class="site-footer__bottom">
             <div class="site-footer__social">

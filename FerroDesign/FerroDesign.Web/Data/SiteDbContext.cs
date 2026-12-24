@@ -27,7 +27,6 @@ public sealed class SiteDbContext(DbContextOptions<SiteDbContext> options) : Ide
             category.HasIndex(c => c.Slug).IsUnique();
             category.ComplexProperty(c => c.Name);
             category.ComplexProperty(c => c.Intro);
-            category.ComplexProperty(c => c.PhotoNote);
             category.HasMany(c => c.Types).WithOne().HasForeignKey(t => t.CategoryId).OnDelete(DeleteBehavior.Cascade);
             category.HasMany(c => c.Products).WithOne().HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.Restrict);
         });

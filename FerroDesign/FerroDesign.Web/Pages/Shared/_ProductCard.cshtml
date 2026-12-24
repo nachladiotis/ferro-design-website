@@ -16,6 +16,10 @@
             <div class="placeholder">@L["{0}, 3/4 view, light background", Model.Name]</div>
             <div class="placeholder placeholder--alt product-card__second">@L["Close-up of joint and finish"]</div>
         }
+        @if (Model.IsSoldOut)
+        {
+            <span class="sold-out product-card__badge">@L["Sold out"]</span>
+        }
     </div>
     <div class="product-card__text">
         <span class="product-card__code">@Model.Code</span>

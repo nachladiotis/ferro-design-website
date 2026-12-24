@@ -93,6 +93,11 @@
   <data name="Order by email" xml:space="preserve"><value>Παραγγελία με email</value></data>
   <data name="Order: {0} ({1})" xml:space="preserve"><value>Παραγγελία: {0} ({1})</value></data>
   <data name="Hello, I would like to order {0} ({1})." xml:space="preserve"><value>Καλησπέρα σας, θα ήθελα να παραγγείλω: {0} ({1}).</value></data>
+  <data name="Sold out" xml:space="preserve"><value>Εξαντλήθηκε</value></data>
+  <data name="Ask about this piece" xml:space="preserve"><value>Ρωτήστε για αυτό το κομμάτι</value></data>
+  <data name="Question: {0} ({1})" xml:space="preserve"><value>Ερώτηση: {0} ({1})</value></data>
+  <data name="Hello, I would like to ask about {0} ({1})." xml:space="preserve"><value>Γεια σας, θα ήθελα να ρωτήσω για το {0} ({1}).</value></data>
+  <data name="This piece is sold out. Ask us when it will be available again, or for a similar one made for you." xml:space="preserve"><value>Το κομμάτι έχει εξαντληθεί. Ρωτήστε μας πότε θα είναι ξανά διαθέσιμο ή για ένα παρόμοιο, φτιαγμένο για εσάς.</value></data>
   <data name="Name:" xml:space="preserve"><value>Ονοματεπώνυμο:</value></data>
   <data name="Phone:" xml:space="preserve"><value>Τηλέφωνο:</value></data>
   <data name="Delivery area:" xml:space="preserve"><value>Περιοχή παράδοσης:</value></data>

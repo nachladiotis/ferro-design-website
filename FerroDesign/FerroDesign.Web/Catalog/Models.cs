@@ -8,18 +8,23 @@ public sealed record Text(string El, string En)
 {
     public string Value => Lang.IsEnglish ? En : El;
 
-    /// <summary>Stable key for URLs and form values, taken from the English text.</summary>
+    /// <summary>Key for form values, taken from the English text. Changes when that text does.</summary>
     public string Key => InMemoryCatalog.Slugify(En);
 
     public override string ToString() => Value;
 }
 
+/// <param name="Cover">The category's own photo or its first product's; null only in the sample catalog.</param>
 public sealed record Category(
     string Slug,
     Text Name,
     Text Intro,
-    Text PhotoNote,
-    IReadOnlyList<Text> Subcategories);
+    IReadOnlyList<CategoryType> Types,
+    Photo? Cover = null);
+
+/// <summary>A type within a category, such as "Dining" in "Tables".</summary>
+/// <param name="Key">Value used in filter links. Stays the same when the type is renamed.</param>
+public sealed record CategoryType(string Key, Text Name);
 
 /// <param name="Selected">Key of the choice selected by default.</param>
 public sealed record OptionGroup(Text Name, IReadOnlyList<OptionChoice> Choices, string Selected)
@@ -42,8 +47,11 @@ public sealed record Product
     public required Text Name { get; init; }
     public required string CategorySlug { get; init; }
 
-    /// <summary>Key of the subcategory, see <see cref="Text.Key"/>.</summary>
+    /// <summary>Key of the type, see <see cref="CategoryType.Key"/>.</summary>
     public required string Subcategory { get; init; }
+
+    /// <summary>Still listed, but visitors can only ask about it.</summary>
+    public bool IsSoldOut { get; init; }
 
     /// <summary>Short size and finish line shown on product cards.</summary>
     public required Text Summary { get; init; }

@@ -17,7 +17,7 @@ partial class SiteDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224094305_AddUsers";
+    public override string LastMigrationId => "20261224094955_AddStatuses";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -36,11 +36,16 @@ partial class SiteDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<bool>("IsVisible")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("PhotoPath")
+                    .HasColumnType("text");
+
                 b.Property<int>("Position")
                     .HasColumnType("integer");
 
                 b.Property<string>("Slug")
-                    .IsRequired()
                     .HasColumnType("text");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Intro", "FerroDesign.Web.Data.CategoryEntity.Intro#Text", b1 =>
@@ -57,19 +62,6 @@ partial class SiteDbContextModelSnapshot : ModelSnapshot
                     });
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Name", "FerroDesign.Web.Data.CategoryEntity.Name#Text", b1 =>
-                    {
-                        b1.IsRequired();
-
-                        b1.Property<string>("El")
-                            .IsRequired()
-                            .HasColumnType("text");
-
-                        b1.Property<string>("En")
-                            .IsRequired()
-                            .HasColumnType("text");
-                    });
-
-                b.ComplexProperty(typeof(Dictionary<string, object>), "PhotoNote", "FerroDesign.Web.Data.CategoryEntity.PhotoNote#Text", b1 =>
                     {
                         b1.IsRequired();
 
@@ -204,13 +196,13 @@ partial class SiteDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
-                b.Property<DateOnly>("AddedOn")
+                b.Property<DateOnly?>("AddedOn")
                     .HasColumnType("date");
 
                 b.Property<int>("CategoryId")
                     .HasColumnType("integer");
 
-                b.Property<int>("CategoryTypeId")
+                b.Property<int?>("CategoryTypeId")
                     .HasColumnType("integer");
 
                 b.Property<string>("Code")
@@ -220,7 +212,7 @@ partial class SiteDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Position")
                     .HasColumnType("integer");
 
-                b.Property<decimal>("Price")
+                b.Property<decimal?>("Price")
                     .HasPrecision(10)
                     .HasColumnType("numeric(10,0)");
 
@@ -229,8 +221,10 @@ partial class SiteDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("numeric(10,0)");
 
                 b.Property<string>("Slug")
-                    .IsRequired()
                     .HasColumnType("text");
+
+                b.Property<int>("Status")
+                    .HasColumnType("integer");
 
                 b.ComplexProperty(typeof(Dictionary<string, object>), "Description", "FerroDesign.Web.Data.ProductEntity.Description#Text", b1 =>
                     {
@@ -578,8 +572,7 @@ partial class SiteDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("FerroDesign.Web.Data.CategoryTypeEntity", "Type")
                     .WithMany()
                     .HasForeignKey("CategoryTypeId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
+                    .OnDelete(DeleteBehavior.Restrict);
 
                 b.Navigation("Type");
             });
